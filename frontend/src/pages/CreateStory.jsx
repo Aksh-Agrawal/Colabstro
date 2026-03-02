@@ -1,0 +1,289 @@
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import api from "../utils/api";
+import { toast } from "react-toastify";
+import { FaSave, FaArrowLeft, FaEye } from "react-icons/fa";
+import ImageUpload from "../components/ImageUpload";
+import StoryEditor from "../components/StoryEditor";
+import "./CreateStory.css";
+
+const CreateStory = () => {
+  const { id } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    title: "",
+    content: "",
+    description: "",
+    genre: "Other",
+    customGenre: "",
+    mode: "public",
+    tags: "",
+    coverImage: "",
+    status: "draft",
+  });
+
+  const genres = [
+    "Fantasy",
+    "Sci-Fi",
+    "Mystery",
+    "Romance",
+    "Horror",
+    "Adventure",
+    "Drama",
+    "Comedy",
+    "Thriller",
+    "Other",
+    "Custom",
+  ];
+
+  useEffect(() => {
+    if (id) {
+      fetchStory();
+    }
+  }, [id]);
+
+  const fetchStory = async () => {
+    try {
+      const response = await api.get(`/stories/${id}`);
+      const story = response.data;
+
+      if (story.author.id !== user.id) {
+        toast.error("You can only edit your own stories");
+        navigate("/dashboard");
+        return;
+      }
+
+      const predefinedGenres = [
+        "Fantasy",
+        "Sci-Fi",
+        "Mystery",
+        "Romance",
+        "Horror",
+        "Adventure",
+        "Drama",
+        "Comedy",
+        "Thriller",
+        "Other",
+      ];
+      const isCustomGenre = !predefinedGenres.includes(story.genre);
+
+      setFormData({
+        title: story.title,
+        content: story.content,
+        description: story.description || "",
+        genre: isCustomGenre ? "Custom" : story.genre,
+        customGenre: isCustomGenre ? story.genre : "",
+        mode: story.mode,
+        tags: story.tags.join(", "),
+        coverImage: story.coverImage || "",
+        status: story.status,
+      });
+    } catch (error) {
+      toast.error("Error loading story");
+      navigate("/dashboard");
+    }
+  };
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleImageUpload = (url) => {
+    setFormData({ ...formData, coverImage: url });
+  };
+
+  const handleImageRemove = () => {
+    setFormData({ ...formData, coverImage: "" });
+  };
+
+  const handleSubmit = async (e, status) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const dataToSend = {
+        ...formData,
+        genre:
+          formData.genre === "Custom"
+            ? formData.customGenre.trim() || "Other"
+            : formData.genre,
+        tags: formData.tags
+          .split(",")
+          .map((tag) => tag.trim())
+          .filter((tag) => tag),
+        status: status || formData.status,
+      };
+      delete dataToSend.customGenre;
+
+      let response;
+      if (id) {
+        response = await api.put(`/stories/${id}`, dataToSend);
+        toast.success("Story updated successfully!");
+      } else {
+        response = await api.post("/stories", dataToSend);
+        toast.success("Story created successfully!");
+      }
+
+      navigate(`/story/${response.data.story.id}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to save story");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="create-story-page container">
+      <div className="page-header">
+        <button onClick={() => navigate(-1)} className="btn btn-secondary">
+          <FaArrowLeft /> Back
+        </button>
+        <h1>{id ? "Edit Story" : "Create New Story"}</h1>
+      </div>
+
+      <form
+        onSubmit={(e) => handleSubmit(e, "published")}
+        className="story-form"
+      >
+        <div className="form-section">
+          <h2 className="section-title">Basic Information</h2>
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="title">Story Title *</label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                value={formData.title}
+                onChange={handleChange}
+                required
+                placeholder="Enter a captivating title"
+                maxLength={200}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="genre">Genre</label>
+              <select
+                id="genre"
+                name="genre"
+                value={formData.genre}
+                onChange={handleChange}
+              >
+                {genres.map((genre) => (
+                  <option key={genre} value={genre}>
+                    {genre}
+                  </option>
+                ))}
+              </select>
+              {formData.genre === "Custom" && (
+                <input
+                  type="text"
+                  name="customGenre"
+                  value={formData.customGenre}
+                  onChange={handleChange}
+                  placeholder="Enter your custom genre"
+                  className="custom-genre-input"
+                  maxLength={50}
+                  style={{ marginTop: "0.5rem" }}
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="description">Description</label>
+            <textarea
+              id="description"
+              name="description"
+              value={formData.description}
+              onChange={handleChange}
+              placeholder="Write a short summary of your story to attract readers..."
+              maxLength={500}
+              rows={3}
+              className="description-textarea"
+            />
+            <small className="char-count">
+              {formData.description.length}/500
+            </small>
+          </div>
+        </div>
+
+        <div className="form-section">
+          <h2 className="section-title">Your Story</h2>
+          <div className="form-group">
+            <label>Story Content *</label>
+            <StoryEditor
+              content={formData.content}
+              onChange={(html) =>
+                setFormData((prev) => ({ ...prev, content: html }))
+              }
+              placeholder="Start writing your story... Let your imagination flow!"
+            />
+          </div>
+        </div>
+
+        <div className="form-section">
+          <h2 className="section-title">Settings</h2>
+          <div className="form-row">
+            <div className="form-group">
+              <label htmlFor="mode">Visibility</label>
+              <select
+                id="mode"
+                name="mode"
+                value={formData.mode}
+                onChange={handleChange}
+              >
+                <option value="public">
+                  Public - Anyone can see and branch
+                </option>
+                <option value="private">Private - Only you can see</option>
+                <option value="friends-only">Friends Only</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="tags">Tags (comma-separated)</label>
+              <input
+                type="text"
+                id="tags"
+                name="tags"
+                value={formData.tags}
+                onChange={handleChange}
+                placeholder="e.g. magic, adventure, dragons"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="form-section">
+          <h2 className="section-title">Cover Image</h2>
+          <ImageUpload
+            currentImage={formData.coverImage}
+            onImageUpload={handleImageUpload}
+            onImageRemove={handleImageRemove}
+          />
+        </div>
+
+        <div className="form-actions">
+          <button
+            type="button"
+            onClick={(e) => handleSubmit(e, "draft")}
+            className="btn btn-secondary"
+            disabled={loading}
+          >
+            <FaSave /> Save as Draft
+          </button>
+          <button type="submit" className="btn btn-primary" disabled={loading}>
+            <FaSave /> {id ? "Update Story" : "Publish Story"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default CreateStory;

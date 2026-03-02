@@ -1,0 +1,117 @@
+/* ===== IMAGE UPLOAD — Editorial ===== */
+.image-upload-container {
+  margin-bottom: 24px;
+}
+
+.image-upload-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.image-upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 200px;
+  border: 2px dashed var(--border-color);
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+  background: var(--bg-tertiary);
+}
+
+.image-upload-box:hover {
+  border-color: var(--color-dark);
+  border-style: solid;
+}
+
+.upload-content {
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.upload-content svg {
+  margin-bottom: 12px;
+  color: var(--text-muted);
+}
+
+.upload-content p {
+  margin: 10px 0 6px 0;
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.upload-content small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.image-preview-container {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  transition: border-color var(--transition-fast);
+}
+
+.image-preview-container:hover {
+  border-color: var(--color-dark);
+}
+
+.image-preview {
+  width: 100%;
+  height: auto;
+  max-height: 500px;
+  object-fit: cover;
+  display: block;
+}
+
+.image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.image-preview-container:hover .image-overlay {
+  opacity: 1;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+  color: var(--text-muted);
+  font-size: 2rem;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.image-upload-container .btn-danger {
+  background: var(--error);
+  color: white;
+  border: none;
+}
+
+.image-upload-container .btn-danger:hover {
+  background: #b91c1c;
+}

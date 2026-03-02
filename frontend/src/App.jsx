@@ -1,0 +1,110 @@
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import Navbar from "./components/Navbar";
+import Landing from "./pages/Landing";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Dashboard from "./pages/Dashboard";
+import CreateStory from "./pages/CreateStory";
+import StoryDetail from "./pages/StoryDetail";
+import CreateBranch from "./pages/CreateBranch";
+import Profile from "./pages/Profile";
+import Settings from "./pages/Settings";
+import PrivateRoute from "./components/PrivateRoute";
+
+// Component to handle root route
+const RootRoute = () => {
+  return <Landing />;
+};
+
+function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <div className="app">
+          <Navbar />
+          <main style={{ flex: 1 }}>
+            <Routes>
+              <Route path="/" element={<RootRoute />} />
+              <Route path="/stories" element={<Home />} />
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <PrivateRoute>
+                    <Dashboard />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/create-story"
+                element={
+                  <PrivateRoute>
+                    <CreateStory />
+                  </PrivateRoute>
+                }
+              />
+              <Route path="/story/:id" element={<StoryDetail />} />
+              <Route
+                path="/story/:id/edit"
+                element={
+                  <PrivateRoute>
+                    <CreateStory />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/branch/:parentId"
+                element={
+                  <PrivateRoute>
+                    <CreateBranch />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <PrivateRoute>
+                    <Profile />
+                  </PrivateRoute>
+                }
+              />
+              <Route
+                path="/settings"
+                element={
+                  <PrivateRoute>
+                    <Settings />
+                  </PrivateRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" />} />
+            </Routes>
+          </main>
+          <ToastContainer
+            position="top-right"
+            autoClose={3000}
+            hideProgressBar={false}
+            newestOnTop
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="dark"
+          />
+        </div>
+      </Router>
+    </AuthProvider>
+  );
+}
+
+export default App;
