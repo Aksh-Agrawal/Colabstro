@@ -97,6 +97,16 @@
   font-size: 0.7rem;
 }
 
+.story-author .author-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.story-author .author-link:hover {
+  color: var(--accent-color);
+}
+
 .story-stats {
   display: flex;
   gap: 14px;

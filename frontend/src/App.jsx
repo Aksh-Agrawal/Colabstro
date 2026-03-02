@@ -17,6 +17,7 @@ import CreateStory from "./pages/CreateStory";
 import StoryDetail from "./pages/StoryDetail";
 import CreateBranch from "./pages/CreateBranch";
 import Profile from "./pages/Profile";
+import UserProfile from "./pages/UserProfile";
 import Settings from "./pages/Settings";
 import PrivateRoute from "./components/PrivateRoute";
 
@@ -54,6 +55,7 @@ function App() {
                 }
               />
               <Route path="/story/:id" element={<StoryDetail />} />
+              <Route path="/profile/:id" element={<UserProfile />} />
               <Route
                 path="/story/:id/edit"
                 element={

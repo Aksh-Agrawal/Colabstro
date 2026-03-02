@@ -52,7 +52,17 @@ const StoryCard = ({ story }) => {
       <div className="story-meta">
         <div className="story-author">
           <FaUser />
-          <span>{story.author?.username || "Anonymous"}</span>
+          {story.author?.id ? (
+            <Link
+              to={`/profile/${story.author.id}`}
+              onClick={(e) => e.stopPropagation()}
+              className="author-link"
+            >
+              {story.author.username}
+            </Link>
+          ) : (
+            <span>Anonymous</span>
+          )}
         </div>
         <div className="story-stats">
           <span>

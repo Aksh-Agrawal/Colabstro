@@ -191,6 +191,33 @@ router.post("/google-login", async (req, res) => {
   }
 });
 
+// @route   GET /api/auth/user/:id
+// @desc    Get a user's public profile
+// @access  Public
+router.get("/user/:id", async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    // Return only public fields
+    res.json({
+      user: {
+        id: user.id,
+        username: user.username,
+        bio: user.bio || "",
+        avatar: user.avatar || "",
+        followers: user.followers || [],
+        following: user.following || [],
+        createdAt: user.createdAt,
+      },
+    });
+  } catch (error) {
+    console.error("Get user profile error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // @route   GET /api/auth/me
 // @desc    Get current user
 // @access  Private

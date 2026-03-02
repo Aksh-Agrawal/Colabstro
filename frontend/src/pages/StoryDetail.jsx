@@ -300,7 +300,9 @@ const StoryDetail = () => {
                     <div className="suggestion-header">
                       <div className="suggestion-author">
                         <FaUser />
-                        <strong>{suggestion.author.username}</strong>
+                        <Link to={`/profile/${suggestion.author.id}`}>
+                          <strong>{suggestion.author.username}</strong>
+                        </Link>
                         <span className="badge badge-sm">
                           {suggestion.type}
                         </span>
