@@ -33,10 +33,16 @@ const initializeFirebase = () => {
     console.log("✓ Firebase initialized successfully");
   } catch (error) {
     console.error("Firebase initialization error:", error.message);
-    console.log("ENV check - PROJECT_ID:", !!process.env.FIREBASE_PROJECT_ID, 
-      "CLIENT_EMAIL:", !!process.env.FIREBASE_CLIENT_EMAIL, 
-      "PRIVATE_KEY set:", !!process.env.FIREBASE_PRIVATE_KEY,
-      "PRIVATE_KEY length:", process.env.FIREBASE_PRIVATE_KEY?.length || 0);
+    console.log(
+      "ENV check - PROJECT_ID:",
+      !!process.env.FIREBASE_PROJECT_ID,
+      "CLIENT_EMAIL:",
+      !!process.env.FIREBASE_CLIENT_EMAIL,
+      "PRIVATE_KEY set:",
+      !!process.env.FIREBASE_PRIVATE_KEY,
+      "PRIVATE_KEY length:",
+      process.env.FIREBASE_PRIVATE_KEY?.length || 0,
+    );
   }
 };
 
