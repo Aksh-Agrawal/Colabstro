@@ -58,7 +58,7 @@ const Navbar = () => {
       <div className="container navbar-content">
         {/* Brand */}
         <Link to="/" className="navbar-brand">
-          <span className="brand-text">StoryForge</span>
+          <span className="brand-text">ColabStro</span>
         </Link>
 
         {/* Center Nav Links */}
