@@ -50,6 +50,14 @@ app.use((err, req, res, next) => {
 // Serve frontend in production
 if (process.env.NODE_ENV === "production") {
   const frontendPath = path.join(__dirname, "..", "frontend", "dist");
+
+  // Headers needed for Google OAuth popup to work
+  app.use((req, res, next) => {
+    res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+    res.setHeader("Cross-Origin-Embedder-Policy", "unsafe-none");
+    next();
+  });
+
   app.use(express.static(frontendPath));
   app.get("*", (req, res) => {
     res.sendFile(path.join(frontendPath, "index.html"));
