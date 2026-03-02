@@ -120,6 +120,8 @@ router.post(
         status,
       } = req.body;
 
+      console.log("Creating story with coverImage:", coverImage);
+
       const story = await Story.create({
         title,
         content,
@@ -185,6 +187,13 @@ router.put("/:id", authMiddleware, async (req, res) => {
     if (tags) updateData.tags = tags;
     if (coverImage !== undefined) updateData.coverImage = coverImage;
     if (status) updateData.status = status;
+
+    console.log(
+      "Updating story with coverImage:",
+      coverImage,
+      "updateData:",
+      JSON.stringify(updateData),
+    );
 
     const updatedStory = await Story.updateById(req.params.id, updateData);
 

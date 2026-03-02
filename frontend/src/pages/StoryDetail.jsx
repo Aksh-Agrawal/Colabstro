@@ -136,6 +136,16 @@ const StoryDetail = () => {
             <FaArrowLeft /> Back
           </button>
 
+          {story.coverImage && (
+            <div className="story-cover">
+              <img
+                src={story.coverImage}
+                alt={story.title}
+                className="story-cover-image"
+              />
+            </div>
+          )}
+
           <h1 className="story-title">{story.title}</h1>
 
           <div className="story-meta-bar">

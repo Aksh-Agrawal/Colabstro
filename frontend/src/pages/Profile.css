@@ -6,6 +6,9 @@
 
 .profile-header {
   margin-bottom: 32px;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .profile-header h1 {
@@ -23,11 +26,15 @@
   grid-template-columns: 2fr 1fr;
   gap: 32px;
   max-width: 900px;
+  margin: 0 auto;
 }
 
 .profile-card {
-  padding: 36px;
+  padding: 48px 36px;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .profile-avatar {
@@ -37,12 +44,35 @@
   border-radius: 50%;
   overflow: hidden;
   border: 2px solid var(--border-color);
+  position: relative;
+  cursor: pointer;
 }
 
 .profile-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.avatar-upload-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  background: rgba(26, 26, 26, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #fff;
+  font-size: 0.85rem;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.profile-avatar:hover .avatar-upload-overlay {
+  opacity: 1;
 }
 
 .avatar-placeholder {
@@ -54,6 +84,20 @@
   justify-content: center;
   font-size: 48px;
   color: var(--text-muted);
+}
+
+.avatar-placeholder .spin {
+  font-size: 24px;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .profile-card h2 {
@@ -70,11 +114,13 @@
 }
 
 .profile-info {
-  text-align: left;
+  text-align: center;
+  width: 100%;
 }
 
 .info-section {
   margin-bottom: 20px;
+  text-align: left;
 }
 
 .info-section label {
@@ -96,10 +142,12 @@
 .profile-form {
   text-align: left;
   margin-top: 24px;
+  width: 100%;
 }
 
 .profile-stats {
   padding: 24px;
+  height: fit-content;
 }
 
 .profile-stats h3 {

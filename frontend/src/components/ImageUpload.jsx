@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FaUpload, FaTrash, FaSpinner } from "react-icons/fa";
 import api from "../utils/api";
 import "./ImageUpload.css";
@@ -6,6 +6,13 @@ import "./ImageUpload.css";
 const ImageUpload = ({ currentImage, onImageUpload, onImageRemove }) => {
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(currentImage || "");
+
+  // Sync preview when currentImage prop changes (e.g. story loaded for editing)
+  useEffect(() => {
+    if (currentImage) {
+      setPreview(currentImage);
+    }
+  }, [currentImage]);
 
   const handleFileSelect = async (e) => {
     const file = e.target.files[0];
@@ -37,11 +44,7 @@ const ImageUpload = ({ currentImage, onImageUpload, onImageRemove }) => {
       const formData = new FormData();
       formData.append("image", file);
 
-      const response = await api.post("/upload/image", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      });
+      const response = await api.post("/upload/image", formData);
 
       onImageUpload(response.data.url);
     } catch (error) {

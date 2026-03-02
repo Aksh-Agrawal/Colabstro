@@ -7,12 +7,17 @@ const api = axios.create({
   },
 });
 
-// Add token to requests if available
+// Add token to requests; auto-handle FormData Content-Type
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    // When sending FormData, remove Content-Type so the browser
+    // sets it to multipart/form-data with the correct boundary
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
     }
     return config;
   },

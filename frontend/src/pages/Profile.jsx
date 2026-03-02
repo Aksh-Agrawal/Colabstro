@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../utils/api";
 import { toast } from "react-toastify";
-import { FaUser, FaSave } from "react-icons/fa";
+import { FaUser, FaSave, FaCamera, FaSpinner } from "react-icons/fa";
 import "./Profile.css";
 
 const Profile = () => {
   const { user, updateUser } = useAuth();
   const [editing, setEditing] = useState(false);
+  const [avatarUploading, setAvatarUploading] = useState(false);
   const [formData, setFormData] = useState({
     bio: user?.bio || "",
     avatar: user?.avatar || "",
@@ -17,11 +18,51 @@ const Profile = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleAvatarUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size should be less than 5MB");
+      return;
+    }
+
+    try {
+      setAvatarUploading(true);
+      const uploadData = new FormData();
+      uploadData.append("image", file);
+
+      const uploadRes = await api.post("/upload/image", uploadData);
+
+      const newAvatar = uploadRes.data.url;
+      setFormData((prev) => ({ ...prev, avatar: newAvatar }));
+
+      // Save immediately if not in edit mode
+      if (!editing) {
+        const response = await api.put("/auth/update-profile", {
+          bio: user?.bio || "",
+          avatar: newAvatar,
+        });
+        updateUser(response.data.user);
+        toast.success("Profile photo updated!");
+      }
+    } catch (error) {
+      console.error("Avatar upload error:", error);
+      toast.error(error.response?.data?.message || "Failed to upload photo");
+    } finally {
+      setAvatarUploading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
-      const response = await api.put("/auth/profile", formData);
+      const response = await api.put("/auth/update-profile", formData);
       updateUser(response.data.user);
       setEditing(false);
       toast.success("Profile updated successfully!");
@@ -41,13 +82,27 @@ const Profile = () => {
       <div className="profile-content">
         <div className="profile-card card">
           <div className="profile-avatar">
-            {user?.avatar ? (
-              <img src={user.avatar} alt={user.username} />
+            {avatarUploading ? (
+              <div className="avatar-placeholder">
+                <FaSpinner className="spin" />
+              </div>
+            ) : formData.avatar || user?.avatar ? (
+              <img src={formData.avatar || user.avatar} alt={user.username} />
             ) : (
               <div className="avatar-placeholder">
                 <FaUser />
               </div>
             )}
+            <label className="avatar-upload-overlay" title="Change photo">
+              <FaCamera />
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarUpload}
+                style={{ display: "none" }}
+                disabled={avatarUploading}
+              />
+            </label>
           </div>
 
           <h2>{user?.username}</h2>
@@ -82,18 +137,6 @@ const Profile = () => {
                 <small>{formData.bio.length}/500</small>
               </div>
 
-              <div className="form-group">
-                <label htmlFor="avatar">Avatar URL</label>
-                <input
-                  type="url"
-                  id="avatar"
-                  name="avatar"
-                  value={formData.avatar}
-                  onChange={handleChange}
-                  placeholder="https://example.com/avatar.jpg"
-                />
-              </div>
-
               <div className="form-actions">
                 <button
                   type="button"
@@ -115,10 +158,12 @@ const Profile = () => {
           <div className="stat-item">
             <span className="stat-label">Member Since</span>
             <span className="stat-value">
-              {new Date(user?.createdAt).toLocaleDateString("en-US", {
-                year: "numeric",
-                month: "long",
-              })}
+              {user?.createdAt
+                ? new Date(user.createdAt).toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "long",
+                  })
+                : "—"}
             </span>
           </div>
           <div className="stat-item">

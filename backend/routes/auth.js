@@ -52,6 +52,11 @@ router.post(
             id: user.id,
             username: user.username,
             email: user.email,
+            bio: user.bio || "",
+            avatar: user.avatar || "",
+            createdAt: user.createdAt,
+            followers: user.followers || [],
+            following: user.following || [],
           },
         });
       } catch (createError) {
@@ -110,8 +115,11 @@ router.post(
           id: user.id,
           username: user.username,
           email: user.email,
-          bio: user.bio,
-          avatar: user.avatar,
+          bio: user.bio || "",
+          avatar: user.avatar || "",
+          createdAt: user.createdAt,
+          followers: user.followers || [],
+          following: user.following || [],
         },
       });
     } catch (error) {
@@ -167,18 +175,19 @@ router.post("/google-login", async (req, res) => {
         id: user.id,
         username: user.username,
         email: user.email,
-        bio: user.bio,
-        avatar: user.avatar,
+        bio: user.bio || "",
+        avatar: user.avatar || "",
+        createdAt: user.createdAt,
+        followers: user.followers || [],
+        following: user.following || [],
       },
     });
   } catch (error) {
     console.error("Google login error:", error);
-    res
-      .status(500)
-      .json({
-        message: "Server error during Google login",
-        error: error.message,
-      });
+    res.status(500).json({
+      message: "Server error during Google login",
+      error: error.message,
+    });
   }
 });
 

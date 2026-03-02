@@ -8,7 +8,8 @@ import { TextStyle } from "@tiptap/extension-text-style";
 import { Color } from "@tiptap/extension-color";
 import Link from "@tiptap/extension-link";
 import Image from "@tiptap/extension-image";
-import { useEffect, useCallback, useRef } from "react";
+import { useEffect, useCallback, useRef, useState } from "react";
+import api from "../utils/api";
 import {
   FaBold,
   FaItalic,
@@ -34,11 +35,18 @@ import {
   FaParagraph,
   FaSubscript,
   FaSuperscript,
+  FaUpload,
+  FaSpinner,
 } from "react-icons/fa";
 import { LuHeading1, LuHeading2, LuHeading3 } from "react-icons/lu";
 import "./StoryEditor.css";
 
 const MenuBar = ({ editor }) => {
+  const [showImageMenu, setShowImageMenu] = useState(false);
+  const [imageUploading, setImageUploading] = useState(false);
+  const imageMenuRef = useRef(null);
+  const imageInputRef = useRef(null);
+
   if (!editor) return null;
 
   const addLink = useCallback(() => {
@@ -52,12 +60,47 @@ const MenuBar = ({ editor }) => {
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
   }, [editor]);
 
-  const addImage = useCallback(() => {
+  const addImageByUrl = useCallback(() => {
     const url = window.prompt("Enter image URL:");
     if (url) {
       editor.chain().focus().setImage({ src: url }).run();
     }
+    setShowImageMenu(false);
   }, [editor]);
+
+  const addImageByUpload = useCallback(
+    async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith("image/")) {
+        alert("Please select an image file");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        alert("Image size should be less than 5MB");
+        return;
+      }
+
+      try {
+        setImageUploading(true);
+        const formData = new FormData();
+        formData.append("image", file);
+
+        const response = await api.post("/upload/image", formData);
+
+        editor.chain().focus().setImage({ src: response.data.url }).run();
+      } catch (error) {
+        console.error("Upload error:", error);
+        alert(error.response?.data?.message || "Failed to upload image");
+      } finally {
+        setImageUploading(false);
+        setShowImageMenu(false);
+        if (imageInputRef.current) imageInputRef.current.value = "";
+      }
+    },
+    [editor],
+  );
 
   return (
     <div className="editor-toolbar">
@@ -189,7 +232,7 @@ const MenuBar = ({ editor }) => {
           <span
             className="color-indicator"
             style={{
-              background: editor.getAttributes("textStyle").color || "#f8fafc",
+              background: editor.getAttributes("textStyle").color || "#1a1a1a",
             }}
           />
           <input
@@ -197,7 +240,7 @@ const MenuBar = ({ editor }) => {
             onChange={(e) =>
               editor.chain().focus().setColor(e.target.value).run()
             }
-            value={editor.getAttributes("textStyle").color || "#f8fafc"}
+            value={editor.getAttributes("textStyle").color || "#1a1a1a"}
           />
           A
         </label>
@@ -317,14 +360,40 @@ const MenuBar = ({ editor }) => {
             <FaUnlink />
           </button>
         )}
-        <button
-          type="button"
-          onClick={addImage}
-          className="toolbar-btn"
-          title="Insert Image"
-        >
-          <FaImage />
-        </button>
+        <div className="toolbar-image-wrapper" ref={imageMenuRef}>
+          <button
+            type="button"
+            onClick={() => setShowImageMenu(!showImageMenu)}
+            className={`toolbar-btn ${imageUploading ? "uploading" : ""}`}
+            title="Insert Image"
+            disabled={imageUploading}
+          >
+            {imageUploading ? <FaSpinner className="spin" /> : <FaImage />}
+          </button>
+          {showImageMenu && (
+            <div className="toolbar-image-dropdown">
+              <label className="toolbar-dropdown-item">
+                <FaUpload />
+                <span>Upload Image</span>
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={addImageByUpload}
+                  style={{ display: "none" }}
+                />
+              </label>
+              <button
+                type="button"
+                className="toolbar-dropdown-item"
+                onClick={addImageByUrl}
+              >
+                <FaLink />
+                <span>Paste URL</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Word Count */}

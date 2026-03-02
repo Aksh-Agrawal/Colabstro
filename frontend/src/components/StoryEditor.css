@@ -166,13 +166,14 @@
   padding: 32px 40px;
   min-height: 500px;
   outline: none;
-  color: var(--text-primary);
+  color: #1a1a1a;
   font-size: 1.05rem;
   line-height: 1.8;
   caret-color: var(--color-accent);
 }
 
 .story-editor-content p {
+  color: inherit;
   margin-bottom: 1em;
 }
 
@@ -377,4 +378,54 @@
     height: 26px;
     font-size: 0.75rem;
   }
+}
+
+/* Image Insert Dropdown */
+.toolbar-image-wrapper {
+  position: relative;
+}
+
+.toolbar-image-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  min-width: 160px;
+  margin-top: 4px;
+}
+
+.toolbar-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+}
+
+.toolbar-dropdown-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.toolbar-dropdown-item svg {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.toolbar-btn.uploading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.toolbar-btn .spin {
+  animation: spin 1s linear infinite;
 }

@@ -14,6 +14,19 @@
   margin-bottom: 24px;
 }
 
+.story-cover {
+  margin-bottom: 32px;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.story-cover-image {
+  width: 100%;
+  max-height: 480px;
+  object-fit: cover;
+  display: block;
+}
+
 .story-hero .story-title {
   font-family: var(--font-display);
   font-size: 3rem;

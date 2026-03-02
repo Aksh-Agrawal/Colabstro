@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../utils/api";
@@ -24,6 +24,12 @@ const CreateStory = () => {
     coverImage: "",
     status: "draft",
   });
+
+  // Keep a ref that always has the latest formData (avoids stale closures)
+  const formDataRef = useRef(formData);
+  useEffect(() => {
+    formDataRef.current = formData;
+  }, [formData]);
 
   const genres = [
     "Fantasy",
@@ -88,15 +94,17 @@ const CreateStory = () => {
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleImageUpload = (url) => {
-    setFormData({ ...formData, coverImage: url });
+    console.log("Image uploaded, URL:", url);
+    setFormData((prev) => ({ ...prev, coverImage: url }));
   };
 
   const handleImageRemove = () => {
-    setFormData({ ...formData, coverImage: "" });
+    setFormData((prev) => ({ ...prev, coverImage: "" }));
   };
 
   const handleSubmit = async (e, status) => {
@@ -104,17 +112,21 @@ const CreateStory = () => {
     setLoading(true);
 
     try {
+      // Use ref to get the absolute latest formData (avoids stale closure)
+      const currentData = formDataRef.current;
+      console.log("Submitting story with coverImage:", currentData.coverImage);
+
       const dataToSend = {
-        ...formData,
+        ...currentData,
         genre:
-          formData.genre === "Custom"
-            ? formData.customGenre.trim() || "Other"
-            : formData.genre,
-        tags: formData.tags
+          currentData.genre === "Custom"
+            ? currentData.customGenre.trim() || "Other"
+            : currentData.genre,
+        tags: currentData.tags
           .split(",")
           .map((tag) => tag.trim())
           .filter((tag) => tag),
-        status: status || formData.status,
+        status: status || currentData.status,
       };
       delete dataToSend.customGenre;
 
