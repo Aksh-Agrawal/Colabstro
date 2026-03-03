@@ -119,7 +119,9 @@ const CommunityChat = () => {
     try {
       setShareLoading(true);
       if (shareTab === "story") {
-        const res = await api.get(`/stories?search=${encodeURIComponent(query)}`);
+        const res = await api.get(
+          `/stories?search=${encodeURIComponent(query)}`,
+        );
         setShareResults(
           (res.data.stories || []).slice(0, 8).map((s) => ({
             type: "story",
@@ -127,11 +129,13 @@ const CommunityChat = () => {
             title: s.title,
             coverImage: s.coverImage,
             genre: s.genre,
-          }))
+          })),
         );
       } else {
         // Search users via stories' authors (since no user search endpoint)
-        const res = await api.get(`/stories?search=${encodeURIComponent(query)}`);
+        const res = await api.get(
+          `/stories?search=${encodeURIComponent(query)}`,
+        );
         const uniqueAuthors = {};
         (res.data.stories || []).forEach((s) => {
           if (s.author && !uniqueAuthors[s.author.id]) {
