@@ -1,12 +1,17 @@
-/* ===== EXPLORE PAGE — Editorial ===== */
+/* ===== EXPLORE PAGE — Literary Elegance ===== */
 .explore-page {
-  min-height: 100vh;
+  min-height: calc(100vh - 200px);
   padding-bottom: 80px;
 }
 
 /* --- Header --- */
 .explore-header {
   padding: 60px 24px 40px;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 27, 45, 0.04) 0%,
+    transparent 100%
+  );
 }
 
 .explore-header-content {

@@ -1,4 +1,4 @@
-/* ===== STORY EDITOR — Editorial ===== */
+/* ===== STORY EDITOR — Literary Elegance ===== */
 
 .story-editor-wrapper {
   border: 1.5px solid var(--border-color);
@@ -60,7 +60,7 @@
 }
 
 .toolbar-btn.active {
-  background: rgba(26, 26, 26, 0.1);
+  background: rgba(15, 27, 45, 0.1);
   color: var(--color-accent);
 }
 
@@ -166,7 +166,7 @@
   padding: 32px 40px;
   min-height: 500px;
   outline: none;
-  color: #1a1a1a;
+  color: var(--text-primary);
   font-size: 1.05rem;
   line-height: 1.8;
   caret-color: var(--color-accent);
@@ -222,7 +222,7 @@
 }
 
 .story-editor-content mark {
-  background: rgba(196, 90, 60, 0.15);
+  background: rgba(201, 168, 76, 0.2);
   color: inherit;
   padding: 2px 4px;
 }
@@ -327,7 +327,7 @@
 
 /* Selection highlight */
 .story-editor-content ::selection {
-  background: rgba(196, 90, 60, 0.2);
+  background: rgba(201, 168, 76, 0.2);
 }
 
 /* ---- Responsive ---- */

@@ -1,4 +1,4 @@
-/* ===== Community Chat ===== */
+/* ===== Community Chat — Literary Elegance ===== */
 .chat-page {
   padding-top: 40px;
   padding-bottom: 60px;
@@ -161,7 +161,7 @@
 }
 
 .chat-delete:hover {
-  color: #c45a3c;
+  color: var(--error);
 }
 
 .chat-message--own .chat-delete {
@@ -508,7 +508,7 @@
 }
 
 .chat-send-btn:hover:not(:disabled) {
-  background: #a8432e;
+  background: var(--primary-dark);
   transform: scale(1.05);
 }
 

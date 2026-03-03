@@ -73,6 +73,8 @@ const Navbar = () => {
             <FaBookOpen /> <span>Explore</span>
           </Link>
 
+          <span className="nav-separator" />
+
           <Link
             to="/chat"
             className={`nav-link ${isActive("/chat") ? "active" : ""}`}
@@ -83,6 +85,7 @@ const Navbar = () => {
 
           {isAuthenticated && (
             <>
+              <span className="nav-separator" />
               <Link
                 to="/dashboard"
                 className={`nav-link ${isActive("/dashboard") ? "active" : ""}`}

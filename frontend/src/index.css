@@ -5,40 +5,40 @@
 }
 
 :root {
-  /* Editorial 3-Color System */
-  --color-base: #f5f2ee;
-  --color-dark: #1a1a1a;
-  --color-accent: #c45a3c;
+  /* Literary Elegance Color System */
+  --color-base: #f5efe0;
+  --color-dark: #0f1b2d;
+  --color-accent: #c9a84c;
 
   /* Derived tones */
-  --color-mid: #6b6b6b;
-  --color-light: #e8e4df;
-  --color-border: #d4cfc9;
-  --color-surface: #ffffff;
-  --color-muted: #999999;
+  --color-mid: #5a5040;
+  --color-light: #ece5d3;
+  --color-border: #d4cbb3;
+  --color-surface: #fffdf7;
+  --color-muted: #7a7060;
 
   /* Semantic */
-  --text-primary: #1a1a1a;
-  --text-secondary: #4a4a4a;
-  --text-muted: #888888;
-  --text-dim: #aaaaaa;
+  --text-primary: #1a1a2e;
+  --text-secondary: #3a3530;
+  --text-muted: #7a7060;
+  --text-dim: #a09880;
 
-  --bg-color: #f5f2ee;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #edebe7;
-  --bg-hover: #e8e4df;
+  --bg-color: #f5efe0;
+  --bg-secondary: #fffdf7;
+  --bg-tertiary: #ece5d3;
+  --bg-hover: #e5dcc8;
 
-  --border-color: #d4cfc9;
-  --border-light: #e8e4df;
+  --border-color: #d4cbb3;
+  --border-light: #e5dcc8;
 
-  --primary-color: #c45a3c;
-  --primary-dark: #a84830;
-  --primary-light: #d4715a;
+  --primary-color: #c9a84c;
+  --primary-dark: #a8903e;
+  --primary-light: #e2d5a8;
 
   /* Status */
-  --success: #2d7d46;
+  --success: #3a6b4e;
   --warning: #b8860b;
-  --error: #c23b22;
+  --error: #b05060;
   --info: #2563eb;
 
   /* Transitions */
@@ -51,9 +51,9 @@
   --radius-lg: 8px;
 
   /* Typography */
-  --font-display: "DM Serif Display", Georgia, "Times New Roman", serif;
-  --font-body:
-    "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Lora", "Source Serif 4", Georgia, serif;
+  --font-accent: "Cormorant Garamond", "Playfair Display", serif;
 }
 
 body {
@@ -71,6 +71,24 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app > main {
+  flex: 1;
+  padding-top: 30px;
+  padding-bottom: 40px;
+}
+
+/* Landing page needs no extra spacing — it has its own hero layout */
+.landing-page {
+  margin-top: -30px;
+  margin-bottom: -40px;
 }
 
 h1,
@@ -110,6 +128,8 @@ select {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 24px;
+  padding-top: 14px;
+  padding-bottom: 8px;
 }
 
 /* --- Buttons: flat, no gradients --- */
@@ -295,7 +315,7 @@ hr,
 
 /* --- Selection --- */
 ::selection {
-  background: rgba(196, 90, 60, 0.15);
+  background: rgba(201, 168, 76, 0.2);
 }
 
 @media (max-width: 768px) {

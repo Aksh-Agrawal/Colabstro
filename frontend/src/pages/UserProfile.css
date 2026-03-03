@@ -112,7 +112,7 @@
 }
 
 .follow-btn--default:hover:not(:disabled) {
-  background: #a8432e;
+  background: var(--primary-dark);
   transform: translateY(-1px);
 }
 

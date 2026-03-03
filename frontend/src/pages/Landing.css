@@ -1,194 +1,687 @@
+/* ═══════════════════════════════════════════════════════
+   ColabStro Landing Page — "Literary Elegance meets
+   Modern Collaboration"
+   ═══════════════════════════════════════════════════════ */
+
+/* --- Landing-scoped palette --- */
 .landing-page {
+  --lp-navy: #0f1b2d;
+  --lp-gold: #c9a84c;
+  --lp-gold-light: #e2d5a8;
+  --lp-ivory: #f5efe0;
+  --lp-ink: #1a1a2e;
+  --lp-parchment: #ece5d3;
+  --lp-forest: #3a6b4e;
+  --lp-rose: #b05060;
+  --lp-muted: #7a7060;
+  --lp-border: #d4cbb3;
+
+  --lp-display: "Playfair Display", "DM Serif Display", Georgia, serif;
+  --lp-body: "Lora", "Source Serif 4", Georgia, serif;
+  --lp-accent-font: "Cormorant Garamond", "Playfair Display", serif;
+
   min-height: 100vh;
   width: 100%;
+  background: var(--lp-ivory);
+  color: var(--lp-ink);
+  font-family: var(--lp-body);
+  overflow-x: hidden;
 }
 
-/* --- Hero --- */
-.hero-section {
-  padding: 120px 0 100px;
-}
-
-.hero-content {
-  max-width: 720px;
+.lp-container {
+  max-width: 1140px;
   margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* --- Reveal-on-scroll animation --- */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s ease;
+}
+
+.reveal-on-scroll.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* --- Section label (shared) --- */
+.section-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.label-line {
+  flex: 1;
+  max-width: 80px;
+  height: 1px;
+  background: var(--lp-border);
+}
+
+.label-text {
+  font-family: var(--lp-body);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--lp-gold);
+  font-weight: 600;
+}
+
+.section-title {
+  font-family: var(--lp-display);
+  font-size: 2.6rem;
+  font-weight: 500;
   text-align: center;
+  color: var(--lp-navy);
+  line-height: 1.2;
+  margin-bottom: 56px;
+  letter-spacing: -0.01em;
+}
+
+/* ═══════════════════════════════════
+   HERO
+   ═══════════════════════════════════ */
+.lp-hero {
+  position: relative;
+  padding: 130px 0 110px;
+  text-align: center;
+  background:
+    radial-gradient(
+      ellipse at 20% 80%,
+      rgba(201, 168, 76, 0.08) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 80% 20%,
+      rgba(15, 27, 45, 0.05) 0%,
+      transparent 50%
+    ),
+    var(--lp-ivory);
+  overflow: hidden;
+}
+
+/* Decorative ink blobs */
+.hero-ink {
+  position: absolute;
+  color: rgba(15, 27, 45, 0.04);
+  pointer-events: none;
+}
+
+.hero-ink--left {
+  top: -60px;
+  left: -100px;
+  width: 380px;
+  height: 380px;
+}
+
+.hero-ink--right {
+  bottom: -40px;
+  right: -80px;
+  width: 320px;
+  height: 320px;
+  color: rgba(201, 168, 76, 0.06);
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-ornament {
+  display: block;
+  font-size: 1.6rem;
+  color: var(--lp-gold);
+  margin-bottom: 20px;
+  line-height: 1;
+  user-select: none;
+}
+
+.hero-ornament--bottom {
+  margin-top: 48px;
+  margin-bottom: 0;
+  font-size: 1.2rem;
+  opacity: 0.5;
 }
 
 .hero-eyebrow {
+  font-family: var(--lp-body);
   font-size: 0.8rem;
-  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--color-accent);
+  letter-spacing: 0.16em;
+  color: var(--lp-muted);
   margin-bottom: 24px;
+  font-weight: 500;
 }
 
-.hero-title {
-  font-family: var(--font-display);
+.hero-headline {
+  font-family: var(--lp-display);
   font-size: 4.5rem;
-  font-weight: 400;
-  line-height: 1.05;
-  color: var(--text-primary);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--lp-navy);
   margin-bottom: 28px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.015em;
+  min-height: 1.1em;
 }
 
-.hero-subtitle {
+/* Typewriter cursor */
+.typewriter-cursor {
+  display: inline-block;
+  font-weight: 300;
+  color: var(--lp-gold);
+  animation: blink 0.8s step-end infinite;
+  margin-left: 2px;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.hero-tagline {
+  font-family: var(--lp-body);
   font-size: 1.15rem;
-  color: var(--text-secondary);
-  margin-bottom: 40px;
-  line-height: 1.7;
-  max-width: 480px;
-  margin-left: auto;
-  margin-right: auto;
+  color: var(--lp-muted);
+  line-height: 1.75;
+  max-width: 520px;
+  margin: 0 auto 44px;
 }
 
-.hero-buttons {
+.hero-cta-group {
   display: flex;
-  gap: 12px;
+  gap: 14px;
   justify-content: center;
   flex-wrap: wrap;
 }
 
-.btn-lg {
-  padding: 14px 32px;
-  font-size: 0.9rem;
-}
-
-.btn-outline {
-  background: transparent;
-  border: 1.5px solid var(--color-dark);
-  color: var(--color-dark);
-}
-
-.btn-outline:hover {
-  background: var(--color-dark);
-  color: var(--color-base);
-}
-
-/* --- Section Rule --- */
-.section-rule {
+/* --- Buttons --- */
+.lp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 30px;
+  border-radius: 6px;
+  font-family: var(--lp-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
   border: none;
-  border-top: 1px solid var(--border-color);
-  max-width: 1200px;
-  margin: 0 auto;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  letter-spacing: 0.01em;
 }
 
-/* --- How It Works --- */
-.how-section {
-  padding: 80px 0;
+.lp-btn--primary {
+  background: var(--lp-navy);
+  color: var(--lp-ivory);
 }
 
-.how-grid {
+.lp-btn--primary:hover {
+  background: #1a2d48;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(15, 27, 45, 0.25);
+}
+
+.lp-btn--ghost {
+  background: transparent;
+  color: var(--lp-navy);
+  border: 1.5px solid var(--lp-border);
+}
+
+.lp-btn--ghost:hover {
+  border-color: var(--lp-navy);
+  background: rgba(15, 27, 45, 0.04);
+}
+
+.lp-btn--lg {
+  padding: 16px 38px;
+  font-size: 1rem;
+}
+
+/* ═══════════════════════════════════
+   FEATURES
+   ═══════════════════════════════════ */
+.lp-features {
+  padding: 100px 0;
+  background: linear-gradient(
+    180deg,
+    var(--lp-ivory) 0%,
+    var(--lp-parchment) 100%
+  );
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 32px;
+}
+
+.feature-card {
+  background: var(--lp-ivory);
+  border: 1px solid var(--lp-border);
+  border-radius: 8px;
+  padding: 36px 32px;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 0;
+  background: var(--lp-gold);
+  transition: height 0.4s ease;
+  border-radius: 0 0 2px 0;
+}
+
+.feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(15, 27, 45, 0.08);
+}
+
+.feature-card:hover::before {
+  height: 100%;
+}
+
+.feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(201, 168, 76, 0.12);
+  color: var(--lp-gold);
+  margin-bottom: 20px;
+}
+
+.feature-card h3 {
+  font-family: var(--lp-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--lp-navy);
+  margin-bottom: 10px;
+}
+
+.feature-card p {
+  font-size: 0.92rem;
+  color: var(--lp-muted);
+  line-height: 1.7;
+}
+
+/* ═══════════════════════════════════
+   HOW IT WORKS
+   ═══════════════════════════════════ */
+.lp-how {
+  padding: 100px 0;
+  background: var(--lp-navy);
+  color: #fff;
+  position: relative;
+}
+
+.lp-how .section-title {
+  color: var(--lp-ivory);
+}
+
+.lp-how .label-line {
+  background: rgba(201, 168, 76, 0.3);
+}
+
+.how-steps {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  position: relative;
+}
+
+.how-step {
+  flex: 1;
+  max-width: 300px;
+  text-align: center;
+  position: relative;
+  padding: 0 24px;
+}
+
+.step-number-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 2px solid var(--lp-gold);
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 2;
+  background: var(--lp-navy);
+}
+
+.step-number-ring span {
+  font-family: var(--lp-accent-font);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--lp-gold);
+}
+
+.step-connector {
+  position: absolute;
+  top: 32px;
+  right: -15%;
+  width: 30%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--lp-gold), transparent);
+  z-index: 1;
+}
+
+.how-step:last-child .step-connector {
+  display: none;
+}
+
+.how-step h3 {
+  font-family: var(--lp-display);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--lp-gold-light);
+  margin-bottom: 12px;
+}
+
+.how-step p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgba(245, 239, 224, 0.65);
+}
+
+/* ═══════════════════════════════════
+   TESTIMONIALS
+   ═══════════════════════════════════ */
+.lp-testimonials {
+  padding: 100px 0;
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      rgba(201, 168, 76, 0.05),
+      transparent 70%
+    ),
+    var(--lp-ivory);
+}
+
+.testimonials-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 48px;
+  gap: 28px;
 }
 
-.how-item {
-  text-align: left;
+.testimonial-card {
+  background: #fff;
+  border: 1px solid var(--lp-border);
+  border-radius: 8px;
+  padding: 36px 28px 28px;
+  position: relative;
+  margin: 0;
+  font-style: normal;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
 }
 
-.how-number {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 3rem;
-  color: var(--color-accent);
-  margin-bottom: 16px;
+.testimonial-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(15, 27, 45, 0.07);
+}
+
+.quote-mark {
+  font-family: var(--lp-accent-font);
+  font-size: 4.5rem;
   line-height: 1;
+  color: var(--lp-gold);
+  position: absolute;
+  top: 8px;
+  left: 20px;
+  opacity: 0.35;
+  user-select: none;
 }
 
-.how-item h3 {
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  margin-bottom: 12px;
-  color: var(--text-primary);
-}
-
-.how-item p {
-  color: var(--text-secondary);
+.testimonial-card p {
+  font-family: var(--lp-body);
+  font-style: italic;
+  font-size: 0.94rem;
   line-height: 1.7;
-  font-size: 0.95rem;
+  color: var(--lp-ink);
+  margin-bottom: 20px;
 }
 
-/* --- CTA --- */
-.cta-section {
-  padding: 100px 0;
+.testimonial-card footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-.cta-content {
+.testimonial-name {
+  font-family: var(--lp-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--lp-navy);
+}
+
+.testimonial-role {
+  font-size: 0.78rem;
+  color: var(--lp-muted);
+  letter-spacing: 0.02em;
+}
+
+/* ═══════════════════════════════════
+   FINAL CTA
+   ═══════════════════════════════════ */
+.lp-final-cta {
+  padding: 110px 0;
+  background: linear-gradient(
+    135deg,
+    var(--lp-parchment) 0%,
+    var(--lp-ivory) 50%,
+    rgba(201, 168, 76, 0.08) 100%
+  );
   text-align: center;
 }
 
-.cta-title {
-  font-family: var(--font-display);
-  font-size: 3rem;
-  margin-bottom: 12px;
-  color: var(--text-primary);
+.cta-inner {
+  max-width: 640px;
 }
 
-.cta-subtitle {
-  font-size: 1.1rem;
-  color: var(--text-secondary);
+.cta-ornament {
+  display: block;
+  font-size: 1.8rem;
+  color: var(--lp-gold);
+  margin-bottom: 24px;
+  user-select: none;
+  opacity: 0.6;
+}
+
+.cta-inner h2 {
+  font-family: var(--lp-display);
+  font-size: 2.8rem;
+  font-weight: 600;
+  color: var(--lp-navy);
+  line-height: 1.15;
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+}
+
+.cta-inner p {
+  font-family: var(--lp-body);
+  font-size: 1.05rem;
+  color: var(--lp-muted);
+  line-height: 1.7;
   margin-bottom: 36px;
 }
 
-.cta-buttons {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
+.cta-inner .lp-btn {
+  margin-bottom: 32px;
 }
 
-/* --- Responsive --- */
+/* ═══════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════ */
+.lp-footer {
+  background: var(--lp-navy);
+  color: rgba(245, 239, 224, 0.6);
+  padding: 52px 0 36px;
+}
+
+.footer-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.footer-logo {
+  font-family: var(--lp-display);
+  font-size: 1.5rem;
+  color: var(--lp-ivory);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.footer-tagline {
+  font-style: italic;
+  font-size: 0.85rem;
+  color: rgba(245, 239, 224, 0.45);
+  margin-top: 4px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footer-links a {
+  color: rgba(245, 239, 224, 0.55);
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-family: var(--lp-body);
+  transition: color 0.2s;
+}
+
+.footer-links a:hover {
+  color: var(--lp-gold);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(245, 239, 224, 0.1);
+  padding-top: 24px;
+  width: 100%;
+  text-align: center;
+  font-size: 0.78rem;
+}
+
+/* ═══════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════ */
 @media (max-width: 968px) {
-  .hero-title {
-    font-size: 3.2rem;
+  .hero-headline {
+    font-size: 3.4rem;
   }
 
-  .how-grid {
-    gap: 32px;
+  .section-title {
+    font-size: 2.1rem;
   }
 
-  .cta-title {
-    font-size: 2.4rem;
+  .features-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .testimonials-grid {
+    grid-template-columns: 1fr;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .cta-inner h2 {
+    font-size: 2.2rem;
   }
 }
 
 @media (max-width: 640px) {
-  .hero-section {
-    padding: 80px 0 60px;
+  .lp-hero {
+    padding: 90px 0 70px;
   }
 
-  .hero-title {
-    font-size: 2.5rem;
+  .hero-headline {
+    font-size: 2.4rem;
   }
 
-  .hero-subtitle {
+  .hero-tagline {
     font-size: 1rem;
   }
 
-  .hero-buttons {
+  .hero-cta-group {
     flex-direction: column;
     align-items: center;
   }
 
-  .btn-lg {
+  .lp-btn {
     width: 100%;
-    max-width: 300px;
+    max-width: 320px;
     justify-content: center;
   }
 
-  .how-grid {
+  .features-grid {
     grid-template-columns: 1fr;
-    gap: 40px;
   }
 
-  .cta-title {
-    font-size: 2rem;
-  }
-
-  .cta-section {
+  .lp-features,
+  .lp-how,
+  .lp-testimonials {
     padding: 60px 0;
+  }
+
+  .section-title {
+    font-size: 1.7rem;
+    margin-bottom: 36px;
+  }
+
+  .how-steps {
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+  }
+
+  .step-connector {
+    display: none;
+  }
+
+  .how-step {
+    max-width: 100%;
+  }
+
+  .lp-final-cta {
+    padding: 60px 0;
+  }
+
+  .cta-inner h2 {
+    font-size: 1.8rem;
+  }
+
+  .footer-links {
+    gap: 18px;
   }
 }

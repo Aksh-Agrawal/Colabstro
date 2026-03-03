@@ -1,4 +1,4 @@
-/* ===== STORY DETAIL — Editorial ===== */
+/* ===== STORY DETAIL — Literary Elegance ===== */
 .story-detail-page {
   min-height: calc(100vh - 70px);
 }
@@ -8,6 +8,11 @@
   padding: 60px 20px 48px;
   border-bottom: 1px solid var(--border-color);
   margin-bottom: 40px;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 27, 45, 0.04) 0%,
+    var(--bg-color) 100%
+  );
 }
 
 .back-btn {
@@ -104,7 +109,7 @@
 }
 
 .delete-btn:hover {
-  background-color: #b91c1c;
+  background-color: #8f3f4d;
 }
 
 /* --- Content Layout --- */
@@ -201,7 +206,7 @@
 }
 
 .story-text mark {
-  background: rgba(196, 90, 60, 0.15);
+  background: rgba(201, 168, 76, 0.2);
   color: inherit;
   padding: 2px 4px;
 }

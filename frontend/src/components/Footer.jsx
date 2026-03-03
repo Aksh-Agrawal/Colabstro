@@ -1,0 +1,94 @@
+import { Link, useLocation } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import {
+  FaBookOpen,
+  FaComments,
+  FaPen,
+  FaHeart,
+  FaGithub,
+} from "react-icons/fa";
+import "./Footer.css";
+
+const Footer = () => {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <footer className="app-footer">
+      {/* Decorative top border */}
+      <div className="footer-border">
+        <span className="footer-ornament">✦</span>
+      </div>
+
+      <div className="container footer-content">
+        {/* Brand Column */}
+        <div className="footer-col footer-brand-col">
+          <Link to="/" className="footer-brand-link">
+            <img src="/logo.png" alt="ColabStro" className="footer-logo-img" />
+            <span className="footer-brand-name">ColabStro</span>
+          </Link>
+          <p className="footer-tagline">
+            Where stories are written together. A collaborative platform for
+            writers to create, share, and branch narratives.
+          </p>
+        </div>
+
+        {/* Navigation Column */}
+        <div className="footer-col">
+          <h4 className="footer-col-title">Navigate</h4>
+          <nav className="footer-nav">
+            <Link to="/stories">
+              <FaBookOpen /> Explore Stories
+            </Link>
+            <Link to="/chat">
+              <FaComments /> Community Chat
+            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link to="/create-story">
+                  <FaPen /> Write a Story
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/login">Sign In</Link>
+                <Link to="/register">Get Started</Link>
+              </>
+            )}
+          </nav>
+        </div>
+
+        {/* About Column */}
+        <div className="footer-col">
+          <h4 className="footer-col-title">About</h4>
+          <div className="footer-about-text">
+            <p>
+              ColabStro empowers storytellers to collaborate on branching
+              narratives. Every story can spark new directions — fork, extend,
+              and reimagine tales with a vibrant community of writers.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Bar */}
+      <div className="footer-bottom">
+        <div className="container footer-bottom-inner">
+          <span className="footer-copyright">
+            © {currentYear} ColabStro. Crafted with{" "}
+            <FaHeart className="footer-heart" /> for storytellers.
+          </span>
+          <div className="footer-bottom-links">
+            <Link to="/stories">Stories</Link>
+            <span className="footer-dot">·</span>
+            <Link to="/chat">Community</Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;

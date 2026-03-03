@@ -1,4 +1,4 @@
-/* ===== SETTINGS — Editorial ===== */
+/* ===== SETTINGS — Literary Elegance ===== */
 .settings-page {
   min-height: 100vh;
   padding: 60px 0;
@@ -181,7 +181,7 @@
 }
 
 .danger-zone-header {
-  background: rgba(239, 68, 68, 0.06);
+  background: rgba(176, 80, 96, 0.06);
   padding: 14px 20px;
   border-bottom: 1px solid var(--error);
 }
@@ -226,7 +226,7 @@
 }
 
 .btn-danger:hover {
-  background: #b91c1c;
+  background: #8f3f4d;
 }
 
 /* Responsive */
