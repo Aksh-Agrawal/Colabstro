@@ -1,9 +1,42 @@
 const express = require("express");
 const router = express.Router();
 const { body, validationResult } = require("express-validator");
+const sanitizeHtml = require("sanitize-html");
 const Story = require("../models/Story");
 const User = require("../models/User");
 const authMiddleware = require("../middleware/auth");
+
+// Allowed HTML tags for TipTap editor content
+const sanitizeOptions = {
+  allowedTags: sanitizeHtml.defaults.allowedTags.concat([
+    "img",
+    "h1",
+    "h2",
+    "h3",
+    "span",
+    "mark",
+    "s",
+    "u",
+    "sub",
+    "sup",
+  ]),
+  allowedAttributes: {
+    ...sanitizeHtml.defaults.allowedAttributes,
+    img: ["src", "alt", "title", "width", "height"],
+    span: ["style", "class"],
+    mark: ["data-color", "style"],
+    "*": ["class", "style"],
+  },
+  allowedSchemes: ["http", "https", "data"],
+  allowedStyles: {
+    "*": {
+      color: [/.*/],
+      "background-color": [/.*/],
+      "text-align": [/.*/],
+      "font-size": [/.*/],
+    },
+  },
+};
 
 // @route   GET /api/stories
 // @desc    Get all public stories with pagination
@@ -96,11 +129,29 @@ router.post(
   "/",
   authMiddleware,
   [
-    body("title").trim().notEmpty().withMessage("Title is required"),
-    body("content").trim().notEmpty().withMessage("Content is required"),
+    body("title")
+      .trim()
+      .notEmpty()
+      .withMessage("Title is required")
+      .isLength({ max: 200 })
+      .withMessage("Title must be under 200 characters"),
+    body("content")
+      .trim()
+      .notEmpty()
+      .withMessage("Content is required")
+      .isLength({ max: 100000 })
+      .withMessage("Content is too long"),
+    body("description")
+      .optional()
+      .isLength({ max: 500 })
+      .withMessage("Description must be under 500 characters"),
     body("mode")
       .isIn(["public", "private", "friends-only"])
       .withMessage("Invalid mode"),
+    body("genre")
+      .optional()
+      .isLength({ max: 50 })
+      .withMessage("Genre must be under 50 characters"),
   ],
   async (req, res) => {
     try {
@@ -120,14 +171,12 @@ router.post(
         status,
       } = req.body;
 
-      console.log("Creating story with coverImage:", coverImage);
-
       const story = await Story.create({
-        title,
-        content,
-        description: description || "",
+        title: title.substring(0, 200),
+        content: sanitizeHtml(content, sanitizeOptions),
+        description: (description || "").substring(0, 500),
         author: req.user.id,
-        genre: genre || "Other",
+        genre: (genre || "Other").substring(0, 50),
         mode: mode || "public",
         tags: tags || [],
         coverImage: coverImage || "",
@@ -179,21 +228,15 @@ router.put("/:id", authMiddleware, async (req, res) => {
     } = req.body;
 
     const updateData = {};
-    if (title) updateData.title = title;
-    if (content) updateData.content = content;
-    if (description !== undefined) updateData.description = description;
-    if (genre) updateData.genre = genre;
+    if (title) updateData.title = title.substring(0, 200);
+    if (content) updateData.content = sanitizeHtml(content, sanitizeOptions);
+    if (description !== undefined)
+      updateData.description = description.substring(0, 500);
+    if (genre) updateData.genre = genre.substring(0, 50);
     if (mode) updateData.mode = mode;
     if (tags) updateData.tags = tags;
     if (coverImage !== undefined) updateData.coverImage = coverImage;
     if (status) updateData.status = status;
-
-    console.log(
-      "Updating story with coverImage:",
-      coverImage,
-      "updateData:",
-      JSON.stringify(updateData),
-    );
 
     const updatedStory = await Story.updateById(req.params.id, updateData);
 

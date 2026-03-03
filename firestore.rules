@@ -1,0 +1,59 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ──────────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // NOTE: This app uses custom JWT auth (not Firebase Auth for Firestore
+    // writes), so all Firestore writes go through the Admin SDK on the
+    // backend. These rules primarily protect against direct client-side
+    // access. The backend uses Admin SDK which bypasses these rules.
+
+    // ── Users collection ──────────────────────────────────────────
+    match /users/{userId} {
+      // Anyone can read public profile fields
+      allow read: if true;
+      // Only the backend (Admin SDK) writes user docs — deny client writes
+      allow write: if false;
+    }
+
+    // ── Stories collection ─────────────────────────────────────────
+    match /stories/{storyId} {
+      // Public published stories can be read by anyone
+      allow read: if resource.data.mode == 'public' && resource.data.status == 'published';
+      // Allow read if the requester is the author (for drafts/private)
+      allow read: if isSignedIn() && resource.data.author == request.auth.uid;
+      // Only the backend (Admin SDK) writes stories — deny client writes
+      allow write: if false;
+    }
+
+    // ── Suggestions collection ─────────────────────────────────────
+    match /suggestions/{suggestionId} {
+      // Anyone can read suggestions (they're on public stories)
+      allow read: if true;
+      // Only the backend (Admin SDK) writes — deny client writes
+      allow write: if false;
+    }
+
+    // ── Community Chat collection ──────────────────────────────────
+    match /community_chat/{messageId} {
+      // Anyone can read chat messages
+      allow read: if true;
+      // Only the backend (Admin SDK) writes — deny client writes
+      allow write: if false;
+    }
+
+    // ── Deny everything else by default ────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

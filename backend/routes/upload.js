@@ -73,7 +73,6 @@ router.post(
 
       if (response.data && response.data.data && response.data.data.url) {
         const imageUrl = response.data.data.url;
-        console.log("Image uploaded successfully to ImgBB:", imageUrl);
 
         res.json({
           message: "Image uploaded successfully",

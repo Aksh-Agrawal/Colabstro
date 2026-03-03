@@ -70,6 +70,10 @@ const Footer = () => {
               and reimagine tales with a vibrant community of writers.
             </p>
           </div>
+          <nav className="footer-nav footer-legal-nav">
+            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/terms">Terms of Service</Link>
+          </nav>
         </div>
       </div>
 
@@ -84,6 +88,10 @@ const Footer = () => {
             <Link to="/stories">Stories</Link>
             <span className="footer-dot">·</span>
             <Link to="/chat">Community</Link>
+            <span className="footer-dot">·</span>
+            <Link to="/privacy">Privacy</Link>
+            <span className="footer-dot">·</span>
+            <Link to="/terms">Terms</Link>
           </div>
         </div>
       </div>

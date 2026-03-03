@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import DOMPurify from "dompurify";
 import { useAuth } from "../context/AuthContext";
 import api from "../utils/api";
 import { toast } from "react-toastify";
@@ -202,7 +203,9 @@ const StoryDetail = () => {
           <div className="story-content card">
             <div
               className="story-text"
-              dangerouslySetInnerHTML={{ __html: story.content }}
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(story.content),
+              }}
             />
           </div>
 

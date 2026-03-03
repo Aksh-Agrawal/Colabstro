@@ -6,10 +6,16 @@ yarn-error.log*
 
 # Environment Variables
 .env
+.env.*
 .env.local
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Firebase service account keys (NEVER commit these)
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+firebase-service-account*.json
 
 # Build outputs
 dist/

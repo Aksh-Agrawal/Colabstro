@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const sanitizeHtml = require("sanitize-html");
 const authMiddleware = require("../middleware/auth");
 const { getFirestore } = require("../config/firebase");
 
@@ -59,7 +60,10 @@ router.post("/messages", authMiddleware, async (req, res) => {
 
     const db = getFirestore();
     const message = {
-      text: text.trim(),
+      text: sanitizeHtml(text.trim(), {
+        allowedTags: [],
+        allowedAttributes: {},
+      }),
       author: {
         id: req.user.id,
         username: req.user.username,

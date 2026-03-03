@@ -14,6 +14,7 @@ const Register = () => {
     email: "",
     password: "",
   });
+  const [honeypot, setHoneypot] = useState(""); // Anti-bot honeypot
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const { register, updateUser } = useAuth();
@@ -25,6 +26,10 @@ const Register = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Honeypot check — bots fill hidden fields
+    if (honeypot) return;
+
     setLoading(true);
 
     try {
@@ -73,6 +78,21 @@ const Register = () => {
           <p className="auth-subtitle">Join our community of storytellers</p>
 
           <form onSubmit={handleSubmit} className="auth-form">
+            {/* Honeypot field — hidden from real users, bots fill it */}
+            <input
+              type="text"
+              name="website"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              style={{
+                position: "absolute",
+                left: "-9999px",
+                opacity: 0,
+                height: 0,
+              }}
+              tabIndex={-1}
+              autoComplete="off"
+            />
             <div className="form-group">
               <label htmlFor="username">
                 <FaUser /> Username
@@ -146,6 +166,25 @@ const Register = () => {
 
           <p className="auth-footer">
             Already have an account? <Link to="/login">Login here</Link>
+          </p>
+          <p
+            className="auth-legal"
+            style={{
+              fontSize: "0.75rem",
+              color: "var(--text-muted)",
+              marginTop: "0.75rem",
+              textAlign: "center",
+            }}
+          >
+            By signing up, you agree to our{" "}
+            <Link to="/terms" style={{ color: "var(--color-accent)" }}>
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link to="/privacy" style={{ color: "var(--color-accent)" }}>
+              Privacy Policy
+            </Link>
+            .
           </p>
         </div>
       </div>

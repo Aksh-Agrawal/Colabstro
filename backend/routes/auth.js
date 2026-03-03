@@ -289,9 +289,25 @@ router.put("/update-profile", authMiddleware, async (req, res) => {
     const { username, bio, avatar } = req.body;
 
     const updateData = {};
-    if (username !== undefined) updateData.username = username;
-    if (bio !== undefined) updateData.bio = bio;
-    if (avatar !== undefined) updateData.avatar = avatar;
+    if (username !== undefined) {
+      const trimmed = username.trim();
+      if (trimmed.length < 3 || trimmed.length > 30) {
+        return res
+          .status(400)
+          .json({ message: "Username must be 3-30 characters" });
+      }
+      updateData.username = trimmed;
+    }
+    if (bio !== undefined) {
+      updateData.bio = bio.substring(0, 300);
+    }
+    if (avatar !== undefined) {
+      // Only allow valid URLs
+      if (avatar && !avatar.startsWith("http")) {
+        return res.status(400).json({ message: "Invalid avatar URL" });
+      }
+      updateData.avatar = avatar;
+    }
 
     const user = await User.updateById(req.user.id, updateData);
     if (!user) {
