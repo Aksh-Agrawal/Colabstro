@@ -2,7 +2,16 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import api from "../utils/api";
-import { FaUser, FaBook, FaHeart, FaEye, FaCodeBranch } from "react-icons/fa";
+import {
+  FaUser,
+  FaBook,
+  FaHeart,
+  FaEye,
+  FaCodeBranch,
+  FaUserPlus,
+  FaUserMinus,
+} from "react-icons/fa";
+import { toast } from "react-toastify";
 import "./Profile.css";
 import "./UserProfile.css";
 
@@ -13,6 +22,8 @@ const UserProfile = () => {
   const [stories, setStories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [followLoading, setFollowLoading] = useState(false);
 
   useEffect(() => {
     fetchUserProfile();
@@ -24,11 +35,40 @@ const UserProfile = () => {
       setLoading(true);
       const response = await api.get(`/auth/user/${id}`);
       setProfileUser(response.data.user);
+      // Check if current user follows this profile
+      if (currentUser && response.data.user.followers) {
+        setIsFollowing(response.data.user.followers.includes(currentUser.id));
+      }
     } catch (err) {
       console.error("Error fetching user profile:", err);
       setError("User not found");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleFollowToggle = async () => {
+    if (!currentUser) {
+      toast.info("Please log in to follow users");
+      return;
+    }
+    try {
+      setFollowLoading(true);
+      const response = await api.post(`/auth/follow/${id}`);
+      setIsFollowing(response.data.following);
+      // Update follower count locally
+      setProfileUser((prev) => ({
+        ...prev,
+        followers: response.data.following
+          ? [...(prev.followers || []), currentUser.id]
+          : (prev.followers || []).filter((fid) => fid !== currentUser.id),
+      }));
+      toast.success(response.data.message);
+    } catch (err) {
+      console.error("Follow error:", err);
+      toast.error(err.response?.data?.message || "Failed to follow/unfollow");
+    } finally {
+      setFollowLoading(false);
     }
   };
 
@@ -108,11 +148,29 @@ const UserProfile = () => {
               <label>Bio</label>
               <p>{profileUser.bio || "This user hasn't written a bio yet."}</p>
             </div>
-            {isOwnProfile && (
+            {isOwnProfile ? (
               <Link to="/profile" className="btn btn-primary">
                 Edit Profile
               </Link>
-            )}
+            ) : currentUser ? (
+              <button
+                className={`btn follow-btn ${isFollowing ? "follow-btn--following" : "follow-btn--default"}`}
+                onClick={handleFollowToggle}
+                disabled={followLoading}
+              >
+                {followLoading ? (
+                  "..."
+                ) : isFollowing ? (
+                  <>
+                    <FaUserMinus /> Unfollow
+                  </>
+                ) : (
+                  <>
+                    <FaUserPlus /> Follow
+                  </>
+                )}
+              </button>
+            ) : null}
           </div>
         </div>
 

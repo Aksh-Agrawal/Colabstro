@@ -89,3 +89,45 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== Follow Button ===== */
+.follow-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  letter-spacing: 0.01em;
+}
+
+.follow-btn--default {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.follow-btn--default:hover:not(:disabled) {
+  background: #a8432e;
+  transform: translateY(-1px);
+}
+
+.follow-btn--following {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1.5px solid var(--color-border);
+}
+
+.follow-btn--following:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.follow-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

@@ -218,6 +218,57 @@ router.get("/user/:id", async (req, res) => {
   }
 });
 
+// @route   POST /api/auth/follow/:id
+// @desc    Follow or unfollow a user
+// @access  Private
+router.post("/follow/:id", authMiddleware, async (req, res) => {
+  try {
+    const targetUserId = req.params.id;
+    const currentUserId = req.user.id;
+
+    if (targetUserId === currentUserId) {
+      return res.status(400).json({ message: "You cannot follow yourself" });
+    }
+
+    const targetUser = await User.findById(targetUserId);
+    if (!targetUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    const currentUser = await User.findById(currentUserId);
+    if (!currentUser) {
+      return res.status(404).json({ message: "Current user not found" });
+    }
+
+    const targetFollowers = targetUser.followers || [];
+    const currentFollowing = currentUser.following || [];
+    const isFollowing = targetFollowers.includes(currentUserId);
+
+    if (isFollowing) {
+      // Unfollow
+      await User.updateById(targetUserId, {
+        followers: targetFollowers.filter((id) => id !== currentUserId),
+      });
+      await User.updateById(currentUserId, {
+        following: currentFollowing.filter((id) => id !== targetUserId),
+      });
+      res.json({ message: "Unfollowed successfully", following: false });
+    } else {
+      // Follow
+      await User.updateById(targetUserId, {
+        followers: [...targetFollowers, currentUserId],
+      });
+      await User.updateById(currentUserId, {
+        following: [...currentFollowing, targetUserId],
+      });
+      res.json({ message: "Followed successfully", following: true });
+    }
+  } catch (error) {
+    console.error("Follow/unfollow error:", error);
+    res.status(500).json({ message: "Server error" });
+  }
+});
+
 // @route   GET /api/auth/me
 // @desc    Get current user
 // @access  Private
