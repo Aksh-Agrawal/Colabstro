@@ -32,7 +32,7 @@ const CreateStory = () => {
     formDataRef.current = formData;
   }, [formData]);
 
-  const genres = [
+  const storyGenres = [
     "Fantasy",
     "Sci-Fi",
     "Mystery",
@@ -45,6 +45,25 @@ const CreateStory = () => {
     "Other",
     "Custom",
   ];
+
+  const poemGenres = [
+    "Free Verse",
+    "Haiku",
+    "Sonnet",
+    "Ballad",
+    "Limerick",
+    "Ode",
+    "Elegy",
+    "Epic",
+    "Lyric",
+    "Narrative",
+    "Acrostic",
+    "Ghazal",
+    "Other",
+    "Custom",
+  ];
+
+  const genres = formData.contentType === "poem" ? poemGenres : storyGenres;
 
   useEffect(() => {
     if (id) {
@@ -63,7 +82,7 @@ const CreateStory = () => {
         return;
       }
 
-      const predefinedGenres = [
+      const predefinedStoryGenres = [
         "Fantasy",
         "Sci-Fi",
         "Mystery",
@@ -75,6 +94,24 @@ const CreateStory = () => {
         "Thriller",
         "Other",
       ];
+      const predefinedPoemGenres = [
+        "Free Verse",
+        "Haiku",
+        "Sonnet",
+        "Ballad",
+        "Limerick",
+        "Ode",
+        "Elegy",
+        "Epic",
+        "Lyric",
+        "Narrative",
+        "Acrostic",
+        "Ghazal",
+        "Other",
+      ];
+      const contentType = story.contentType || "story";
+      const predefinedGenres =
+        contentType === "poem" ? predefinedPoemGenres : predefinedStoryGenres;
       const isCustomGenre = !predefinedGenres.includes(story.genre);
 
       setFormData({
@@ -91,7 +128,7 @@ const CreateStory = () => {
       });
     } catch (error) {
       toast.error(
-        `Error loading ${formData.contentType === "poem" ? "poem" : "story"}`,
+        `Error loading ${formData.contentType === "poem" ? "poem" : formData.contentType === "novel" ? "novel" : "story"}`,
       );
       navigate("/dashboard");
     }
@@ -99,6 +136,16 @@ const CreateStory = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+    if (name === "contentType") {
+      // Reset genre when switching content type since genres differ
+      setFormData((prev) => ({
+        ...prev,
+        contentType: value,
+        genre: "Other",
+        customGenre: "",
+      }));
+      return;
+    }
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -143,23 +190,23 @@ const CreateStory = () => {
 
       toast.success(
         id
-          ? `${formData.contentType === "poem" ? "Poem" : "Story"} updated successfully!`
-          : `${formData.contentType === "poem" ? "Poem" : "Story"} created successfully!`,
+          ? `${typeLabel} updated successfully!`
+          : `${typeLabel} created successfully!`,
       );
 
       navigate(`/story/${response.data.story.id}`);
     } catch (error) {
       toast.error(
-        error.response?.data?.message ||
-          `Failed to save ${formData.contentType === "poem" ? "poem" : "story"}`,
+        error.response?.data?.message || `Failed to save ${typeLabelLower}`,
       );
     } finally {
       setLoading(false);
     }
   };
 
-  const typeLabel = formData.contentType === "poem" ? "Poem" : "Story";
-  const typeLabelLower = formData.contentType === "poem" ? "poem" : "story";
+  const typeLabels = { story: "Story", poem: "Poem", novel: "Novel" };
+  const typeLabel = typeLabels[formData.contentType] || "Story";
+  const typeLabelLower = typeLabel.toLowerCase();
 
   return (
     <div className="create-story-page container">
@@ -187,6 +234,7 @@ const CreateStory = () => {
               >
                 <option value="story">Story</option>
                 <option value="poem">Poem</option>
+                <option value="novel">Novel</option>
               </select>
             </div>
 
@@ -205,7 +253,9 @@ const CreateStory = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="genre">Genre</label>
+              <label htmlFor="genre">
+                {formData.contentType === "poem" ? "Poem Style" : "Genre"}
+              </label>
               <select
                 id="genre"
                 name="genre"

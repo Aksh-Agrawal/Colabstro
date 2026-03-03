@@ -19,7 +19,7 @@ const Home = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
 
-  const genres = [
+  const storyGenres = [
     "All",
     "Fantasy",
     "Sci-Fi",
@@ -32,6 +32,25 @@ const Home = () => {
     "Thriller",
     "Other",
   ];
+
+  const poemGenres = [
+    "All",
+    "Free Verse",
+    "Haiku",
+    "Sonnet",
+    "Ballad",
+    "Limerick",
+    "Ode",
+    "Elegy",
+    "Epic",
+    "Lyric",
+    "Narrative",
+    "Acrostic",
+    "Ghazal",
+    "Other",
+  ];
+
+  const genres = contentType === "poem" ? poemGenres : storyGenres;
 
   useEffect(() => {
     fetchStories();
@@ -78,7 +97,7 @@ const Home = () => {
           <div className="explore-header-text">
             <h1 className="explore-title">Explore</h1>
             <p className="explore-subtitle">
-              Browse community stories and poems across every genre.
+              Browse community stories, poems, and novels across every genre.
             </p>
           </div>
 
@@ -88,7 +107,7 @@ const Home = () => {
               <FaSearch className="search-icon" />
               <input
                 type="text"
-                placeholder="Search stories & poems..."
+                placeholder="Search stories, poems & novels..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="search-input"
@@ -119,12 +138,14 @@ const Home = () => {
             { value: "all", label: "All Types" },
             { value: "story", label: "Stories" },
             { value: "poem", label: "Poems" },
+            { value: "novel", label: "Novels" },
           ].map((t) => (
             <button
               key={t.value}
               className={`genre-pill ${contentType === t.value ? "active" : ""}`}
               onClick={() => {
                 setContentType(t.value);
+                setGenre("All");
                 setPage(1);
               }}
             >
@@ -162,9 +183,11 @@ const Home = () => {
                 ? `Results for "${appliedSearch}"`
                 : contentType === "poem"
                   ? "All Poems"
-                  : contentType === "story"
-                    ? "All Stories"
-                    : "All Stories & Poems"}
+                  : contentType === "novel"
+                    ? "All Novels"
+                    : contentType === "story"
+                      ? "All Stories"
+                      : "All Works"}
           </h2>
           <span className="results-count">
             {total} {total === 1 ? "result" : "results"}
@@ -250,7 +273,7 @@ const Home = () => {
             <p>
               {search || genre !== "All" || contentType !== "all"
                 ? "Try adjusting your filters or search terms."
-                : "Be the first to share your story or poem."}
+                : "Be the first to share your story, poem, or novel."}
             </p>
             <div className="empty-actions">
               {(search || genre !== "All" || contentType !== "all") && (
@@ -260,7 +283,7 @@ const Home = () => {
               )}
               {isAuthenticated && (
                 <Link to="/create-story" className="btn btn-primary">
-                  Create Story / Poem
+                  Create New Work
                 </Link>
               )}
             </div>

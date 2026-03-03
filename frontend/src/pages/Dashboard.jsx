@@ -39,7 +39,7 @@ const Dashboard = () => {
         <div>
           <h1>Welcome back, {user?.username}!</h1>
           <p className="dashboard-subtitle">
-            Continue your storytelling & poetry journey
+            Continue your storytelling, poetry & novel writing journey
           </p>
         </div>
         <Link to="/create-story" className="btn btn-primary">

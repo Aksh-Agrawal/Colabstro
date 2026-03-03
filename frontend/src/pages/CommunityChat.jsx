@@ -36,7 +36,16 @@ const CommunityChat = () => {
   const fetchMessages = useCallback(async () => {
     try {
       const response = await api.get("/chat/messages");
-      setMessages(response.data.messages || []);
+      const incoming = response.data.messages || [];
+      setMessages((prev) => {
+        // Only update state if messages actually changed (avoids unnecessary re-renders & scroll)
+        if (prev.length !== incoming.length) return incoming;
+        const lastPrev = prev[prev.length - 1];
+        const lastNew = incoming[incoming.length - 1];
+        if (lastPrev?.id !== lastNew?.id || lastPrev?.text !== lastNew?.text)
+          return incoming;
+        return prev;
+      });
     } catch (err) {
       console.error("Error fetching messages:", err);
     } finally {
@@ -51,9 +60,26 @@ const CommunityChat = () => {
     return () => clearInterval(pollIntervalRef.current);
   }, [fetchMessages]);
 
+  const userScrolledUpRef = useRef(false);
+
+  // Track whether the user has scrolled up away from the bottom
   useEffect(() => {
-    // Auto-scroll to bottom when new messages arrive
-    if (messagesEndRef.current) {
+    const container = chatContainerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      const { scrollTop, scrollHeight, clientHeight } = container;
+      const distanceFromBottom = scrollHeight - scrollTop - clientHeight;
+      userScrolledUpRef.current = distanceFromBottom > 150;
+    };
+
+    container.addEventListener("scroll", handleScroll, { passive: true });
+    return () => container.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    // Only auto-scroll to bottom if user has NOT scrolled up
+    if (messagesEndRef.current && !userScrolledUpRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages]);

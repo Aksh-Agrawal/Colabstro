@@ -26,13 +26,23 @@ const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const profileRef = useRef(null);
 
-  const handleLogout = () => {
+  const handleLogoutClick = () => {
+    setProfileOpen(false);
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
+    setShowLogoutConfirm(false);
     logout();
     navigate("/");
     setMobileMenuOpen(false);
-    setProfileOpen(false);
+  };
+
+  const cancelLogout = () => {
+    setShowLogoutConfirm(false);
   };
 
   const closeMobileMenu = () => {
@@ -172,7 +182,7 @@ const Navbar = () => {
                     </Link>
                     <div className="dropdown-divider" />
                     <button
-                      onClick={handleLogout}
+                      onClick={handleLogoutClick}
                       className="dropdown-item dropdown-logout"
                     >
                       <FaSignOutAlt /> Sign Out
@@ -205,6 +215,27 @@ const Navbar = () => {
       {/* Mobile overlay */}
       {mobileMenuOpen && (
         <div className="mobile-overlay" onClick={closeMobileMenu} />
+      )}
+
+      {/* Logout Confirmation Modal */}
+      {showLogoutConfirm && (
+        <div className="logout-overlay" onClick={cancelLogout}>
+          <div className="logout-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="logout-modal-icon">
+              <FaSignOutAlt />
+            </div>
+            <h3>Sign Out</h3>
+            <p>Are you sure you want to sign out?</p>
+            <div className="logout-modal-actions">
+              <button className="btn-cancel" onClick={cancelLogout}>
+                Cancel
+              </button>
+              <button className="btn-confirm-logout" onClick={confirmLogout}>
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </nav>
   );

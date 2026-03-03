@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "react-toastify";
-import { FaEnvelope, FaLock, FaGoogle } from "react-icons/fa";
+import { FaEnvelope, FaLock, FaGoogle, FaUser } from "react-icons/fa";
 import { signInWithPopup } from "firebase/auth";
 import { auth, googleProvider } from "../config/firebase";
 import api from "../utils/api";
@@ -12,6 +12,9 @@ const Login = () => {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [showUsernameModal, setShowUsernameModal] = useState(false);
+  const [newUsername, setNewUsername] = useState("");
+  const [pendingGoogleData, setPendingGoogleData] = useState(null);
   const { login, updateUser } = useAuth();
   const navigate = useNavigate();
 
@@ -50,14 +53,49 @@ const Login = () => {
       localStorage.setItem("user", JSON.stringify(response.data.user));
       updateUser(response.data.user);
 
-      toast.success("Google login successful!");
-      navigate("/dashboard");
+      // If new user, prompt for username
+      if (response.data.isNewUser) {
+        setNewUsername(response.data.user.username || "");
+        setPendingGoogleData(response.data);
+        setShowUsernameModal(true);
+      } else {
+        toast.success("Google login successful!");
+        navigate("/dashboard");
+      }
     } catch (error) {
       console.error("Google login error:", error);
       toast.error(error.response?.data?.message || "Google login failed");
     } finally {
       setGoogleLoading(false);
     }
+  };
+
+  const handleUsernameSubmit = async () => {
+    const trimmed = newUsername.trim();
+    if (trimmed.length < 3 || trimmed.length > 30) {
+      toast.error("Username must be 3-30 characters");
+      return;
+    }
+    try {
+      const res = await api.put("/auth/update-profile", { username: trimmed });
+      const updatedUser = {
+        ...pendingGoogleData.user,
+        username: res.data.user.username,
+      };
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      updateUser(updatedUser);
+      setShowUsernameModal(false);
+      toast.success("Welcome to ColabStro!");
+      navigate("/dashboard");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to set username");
+    }
+  };
+
+  const skipUsernameModal = () => {
+    setShowUsernameModal(false);
+    toast.success("Google login successful!");
+    navigate("/dashboard");
   };
 
   return (
@@ -129,6 +167,42 @@ const Login = () => {
           </p>
         </div>
       </div>
+
+      {/* Username prompt modal for new Google users */}
+      {showUsernameModal && (
+        <div className="username-modal-overlay" onClick={skipUsernameModal}>
+          <div className="username-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="username-modal-icon">
+              <FaUser />
+            </div>
+            <h3>Choose Your Username</h3>
+            <p>Welcome! Pick a username for your profile.</p>
+            <div className="form-group">
+              <input
+                type="text"
+                value={newUsername}
+                onChange={(e) => setNewUsername(e.target.value)}
+                placeholder="Enter username"
+                minLength={3}
+                maxLength={30}
+                autoFocus
+                onKeyDown={(e) => e.key === "Enter" && handleUsernameSubmit()}
+              />
+            </div>
+            <div className="username-modal-actions">
+              <button className="btn btn-secondary" onClick={skipUsernameModal}>
+                Skip
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={handleUsernameSubmit}
+              >
+                Save Username
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

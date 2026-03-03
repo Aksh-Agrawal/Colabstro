@@ -10,6 +10,7 @@ const Profile = () => {
   const [editing, setEditing] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [formData, setFormData] = useState({
+    username: user?.username || "",
     bio: user?.bio || "",
     avatar: user?.avatar || "",
   });
@@ -67,7 +68,7 @@ const Profile = () => {
       setEditing(false);
       toast.success("Profile updated successfully!");
     } catch (error) {
-      toast.error("Error updating profile");
+      toast.error(error.response?.data?.message || "Error updating profile");
     }
   };
 
@@ -111,6 +112,10 @@ const Profile = () => {
           {!editing ? (
             <div className="profile-info">
               <div className="info-section">
+                <label>Username</label>
+                <p>{user?.username}</p>
+              </div>
+              <div className="info-section">
                 <label>Bio</label>
                 <p>{user?.bio || "No bio yet. Tell us about yourself!"}</p>
               </div>
@@ -123,6 +128,21 @@ const Profile = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="profile-form">
+              <div className="form-group">
+                <label htmlFor="username">Username</label>
+                <input
+                  type="text"
+                  id="username"
+                  name="username"
+                  value={formData.username}
+                  onChange={handleChange}
+                  required
+                  minLength={3}
+                  maxLength={30}
+                  placeholder="Enter username"
+                />
+              </div>
+
               <div className="form-group">
                 <label htmlFor="bio">Bio</label>
                 <textarea

@@ -125,8 +125,9 @@ const StoryDetail = () => {
 
   const isAuthor = user?.id === story.author?.id;
   const isLiked = story.likes?.includes(user?.id);
-  const isPoem = story.contentType === "poem";
-  const typeLabel = isPoem ? "Poem" : "Story";
+  const typeLabels = { story: "Story", poem: "Poem", novel: "Novel" };
+  const typeLabel = typeLabels[story.contentType] || "Story";
+  const isNonStory = story.contentType && story.contentType !== "story";
 
   return (
     <div className="story-detail-page">
@@ -160,7 +161,9 @@ const StoryDetail = () => {
             </div>
             <span className="story-date">{formatDate(story.createdAt)}</span>
             <span className="badge">{story.genre}</span>
-            {isPoem && <span className="badge badge-primary">Poem</span>}
+            {isNonStory && (
+              <span className="badge badge-primary">{typeLabel}</span>
+            )}
             {!story.isOriginal && (
               <span className="badge badge-primary">Branch</span>
             )}

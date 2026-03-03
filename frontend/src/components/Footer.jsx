@@ -34,9 +34,9 @@ const Footer = () => {
             <span className="footer-brand-name">ColabStro</span>
           </Link>
           <p className="footer-tagline">
-            Where stories and poems are written together. A collaborative
-            platform for writers to create, share, and branch narratives and
-            poetry.
+            Where stories, poems, and novels are written together. A
+            collaborative platform for writers to create, share, and branch
+            narratives, poetry, and novels.
           </p>
         </div>
 
@@ -45,7 +45,7 @@ const Footer = () => {
           <h4 className="footer-col-title">Navigate</h4>
           <nav className="footer-nav">
             <Link to="/stories">
-              <FaBookOpen /> Explore Stories & Poems
+              <FaBookOpen /> Explore Works
             </Link>
             <Link to="/chat">
               <FaComments /> Community Chat
@@ -53,7 +53,7 @@ const Footer = () => {
             {isAuthenticated ? (
               <>
                 <Link to="/create-story">
-                  <FaPen /> Write a Story or Poem
+                  <FaPen /> Write New Work
                 </Link>
               </>
             ) : (
@@ -70,10 +70,10 @@ const Footer = () => {
           <h4 className="footer-col-title">About</h4>
           <div className="footer-about-text">
             <p>
-              ColabStro empowers storytellers and poets to collaborate on
-              branching narratives and poetry. Every story or poem can spark new
-              directions — fork, extend, and reimagine tales with a vibrant
-              community of writers.
+              ColabStro empowers storytellers, poets, and novelists to
+              collaborate on branching narratives, poetry, and novels. Every
+              work can spark new directions — fork, extend, and reimagine tales
+              with a vibrant community of writers.
             </p>
           </div>
           <nav className="footer-nav footer-legal-nav">
@@ -88,7 +88,8 @@ const Footer = () => {
         <div className="container footer-bottom-inner">
           <span className="footer-copyright">
             © {currentYear} ColabStro. Crafted with{" "}
-            <FaHeart className="footer-heart" /> for storytellers & poets.
+            <FaHeart className="footer-heart" /> for storytellers, poets &
+            novelists.
           </span>
           <div className="footer-bottom-links">
             <Link to="/stories">Stories</Link>

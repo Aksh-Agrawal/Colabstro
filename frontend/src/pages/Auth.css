@@ -191,3 +191,109 @@
     font-size: 1.6rem;
   }
 }
+
+/* ---- Username Prompt Modal (Google sign-up) ---- */
+.username-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 25, 0.6);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: usernameModalFadeIn 0.2s ease;
+}
+
+.username-modal {
+  background: var(--bg-secondary, #fff);
+  border: 1px solid var(--border-color, #e0e0e0);
+  border-radius: 12px;
+  padding: 40px 32px 32px;
+  width: 400px;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: usernameModalSlideUp 0.25s ease;
+}
+
+.username-modal-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(201, 168, 76, 0.12);
+  color: var(--color-accent, #c9a84c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin: 0 auto 20px;
+}
+
+.username-modal h3 {
+  font-family: var(--font-display, serif);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--text-primary, #1a1a1a);
+  margin-bottom: 8px;
+}
+
+.username-modal p {
+  color: var(--text-muted, #888);
+  font-size: 0.92rem;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.username-modal .form-group {
+  text-align: left;
+  margin-bottom: 24px;
+}
+
+.username-modal .form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--bg-color, #f8f8f8);
+  border: 1.5px solid var(--border-color, #ddd);
+  border-radius: var(--radius-sm, 4px);
+  color: var(--text-primary, #1a1a1a);
+  font-size: 0.95rem;
+  transition: border-color 0.2s ease;
+}
+
+.username-modal .form-group input:focus {
+  outline: none;
+  border-color: var(--color-accent, #c9a84c);
+}
+
+.username-modal-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.username-modal-actions .btn {
+  flex: 1;
+  padding: 11px 20px;
+  font-size: 0.88rem;
+  border-radius: 8px;
+}
+
+@keyframes usernameModalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes usernameModalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

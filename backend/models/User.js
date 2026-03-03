@@ -70,6 +70,23 @@ class User {
     return { id: userRef.id, ...user };
   }
 
+  // Find user by username
+  static async findByUsername(username) {
+    const db = getFirestore();
+    const snapshot = await db
+      .collection("users")
+      .where("username", "==", username)
+      .limit(1)
+      .get();
+
+    if (snapshot.empty) {
+      return null;
+    }
+
+    const doc = snapshot.docs[0];
+    return { id: doc.id, ...doc.data() };
+  }
+
   // Find user by email
   static async findByEmail(email) {
     const db = getFirestore();

@@ -87,7 +87,8 @@ const CreateBranch = () => {
     );
   }
 
-  const typeLabel = parentStory?.contentType === "poem" ? "Poem" : "Story";
+  const branchTypeLabels = { story: "Story", poem: "Poem", novel: "Novel" };
+  const typeLabel = branchTypeLabels[parentStory?.contentType] || "Story";
 
   return (
     <div className="create-story-page container">

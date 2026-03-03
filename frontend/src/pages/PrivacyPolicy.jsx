@@ -16,8 +16,8 @@ const PrivacyPolicy = () => {
             we receive your name, email, and Google profile photo.
           </li>
           <li>
-            <strong>User-Generated Content:</strong> Stories, poems, branches,
-            suggestions, and chat messages you create on the platform.
+            <strong>User-Generated Content:</strong> Stories, poems, novels,
+            branches, suggestions, and chat messages you create on the platform.
           </li>
           <li>
             <strong>Usage Data:</strong> Page views, interactions (likes,
@@ -43,7 +43,8 @@ const PrivacyPolicy = () => {
           <li>To provide and maintain the ColabStro service</li>
           <li>To authenticate your identity and protect your account</li>
           <li>
-            To display your public profile, stories, and poems to other users
+            To display your public profile, stories, poems, and novels to other
+            users
           </li>
           <li>To send you important account-related notifications</li>
         </ul>

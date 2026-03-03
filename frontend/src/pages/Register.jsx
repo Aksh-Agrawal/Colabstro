@@ -17,6 +17,9 @@ const Register = () => {
   const [honeypot, setHoneypot] = useState(""); // Anti-bot honeypot
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [showUsernameModal, setShowUsernameModal] = useState(false);
+  const [newUsername, setNewUsername] = useState("");
+  const [pendingGoogleData, setPendingGoogleData] = useState(null);
   const { register, updateUser } = useAuth();
   const navigate = useNavigate();
 
@@ -60,8 +63,15 @@ const Register = () => {
       localStorage.setItem("user", JSON.stringify(response.data.user));
       updateUser(response.data.user);
 
-      toast.success("Account created successfully!");
-      navigate("/dashboard");
+      // If new user, prompt for username
+      if (response.data.isNewUser) {
+        setNewUsername(response.data.user.username || "");
+        setPendingGoogleData(response.data);
+        setShowUsernameModal(true);
+      } else {
+        toast.success("Account created successfully!");
+        navigate("/dashboard");
+      }
     } catch (error) {
       console.error("Google sign-up error:", error);
       toast.error(error.response?.data?.message || "Google sign-up failed");
@@ -70,13 +80,41 @@ const Register = () => {
     }
   };
 
+  const handleUsernameSubmit = async () => {
+    const trimmed = newUsername.trim();
+    if (trimmed.length < 3 || trimmed.length > 30) {
+      toast.error("Username must be 3-30 characters");
+      return;
+    }
+    try {
+      const res = await api.put("/auth/update-profile", { username: trimmed });
+      const updatedUser = {
+        ...pendingGoogleData.user,
+        username: res.data.user.username,
+      };
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      updateUser(updatedUser);
+      setShowUsernameModal(false);
+      toast.success("Welcome to ColabStro!");
+      navigate("/dashboard");
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to set username");
+    }
+  };
+
+  const skipUsernameModal = () => {
+    setShowUsernameModal(false);
+    toast.success("Account created successfully!");
+    navigate("/dashboard");
+  };
+
   return (
     <div className="auth-page">
       <div className="auth-container">
         <div className="auth-card card">
           <h1>Create Account</h1>
           <p className="auth-subtitle">
-            Join our community of storytellers & poets
+            Join our community of storytellers, poets & novelists
           </p>
 
           <form onSubmit={handleSubmit} className="auth-form">
@@ -190,6 +228,42 @@ const Register = () => {
           </p>
         </div>
       </div>
+
+      {/* Username prompt modal for new Google users */}
+      {showUsernameModal && (
+        <div className="username-modal-overlay" onClick={skipUsernameModal}>
+          <div className="username-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="username-modal-icon">
+              <FaUser />
+            </div>
+            <h3>Choose Your Username</h3>
+            <p>Welcome! Pick a username for your profile.</p>
+            <div className="form-group">
+              <input
+                type="text"
+                value={newUsername}
+                onChange={(e) => setNewUsername(e.target.value)}
+                placeholder="Enter username"
+                minLength={3}
+                maxLength={30}
+                autoFocus
+                onKeyDown={(e) => e.key === "Enter" && handleUsernameSubmit()}
+              />
+            </div>
+            <div className="username-modal-actions">
+              <button className="btn btn-secondary" onClick={skipUsernameModal}>
+                Skip
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={handleUsernameSubmit}
+              >
+                Save Username
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

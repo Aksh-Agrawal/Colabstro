@@ -112,7 +112,7 @@ const UserProfile = () => {
             className="btn btn-primary"
             style={{ marginTop: "16px" }}
           >
-            Browse Stories & Poems
+            Browse Works
           </Link>
         </div>
       </div>

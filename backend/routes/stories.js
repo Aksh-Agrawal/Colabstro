@@ -158,8 +158,8 @@ router.post(
       .withMessage("Genre must be under 50 characters"),
     body("contentType")
       .optional()
-      .isIn(["story", "poem"])
-      .withMessage("Content type must be story or poem"),
+      .isIn(["story", "poem", "novel"])
+      .withMessage("Content type must be story, poem, or novel"),
   ],
   async (req, res) => {
     try {

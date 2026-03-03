@@ -150,10 +150,22 @@ router.post("/google-login", async (req, res) => {
 
     // Check if user already exists
     let user = await User.findByEmail(email);
+    let isNewUser = false;
 
     if (!user) {
+      isNewUser = true;
       // Create new user with Google info
-      const username = name || email.split("@")[0];
+      let username = name || email.split("@")[0];
+
+      // Ensure username is unique — append random digits if taken
+      let existingUser = await User.findByUsername(username);
+      if (existingUser) {
+        let suffix = Math.floor(Math.random() * 9000) + 1000;
+        while (await User.findByUsername(username + suffix)) {
+          suffix = Math.floor(Math.random() * 9000) + 1000;
+        }
+        username = username + suffix;
+      }
 
       user = await User.create({
         username,
@@ -171,6 +183,7 @@ router.post("/google-login", async (req, res) => {
     res.json({
       message: "Google login successful",
       token,
+      isNewUser,
       user: {
         id: user.id,
         username: user.username,
@@ -295,6 +308,16 @@ router.put("/update-profile", authMiddleware, async (req, res) => {
         return res
           .status(400)
           .json({ message: "Username must be 3-30 characters" });
+      }
+      // Check if username is already taken by another user
+      const existingUser = await User.findByUsername(trimmed);
+      if (existingUser && existingUser.id !== req.user.id) {
+        return res
+          .status(400)
+          .json({
+            message:
+              "Username is already taken. Please choose a different one.",
+          });
       }
       updateData.username = trimmed;
     }
