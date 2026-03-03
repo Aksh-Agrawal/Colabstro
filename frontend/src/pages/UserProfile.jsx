@@ -28,7 +28,7 @@ const UserProfile = () => {
   useEffect(() => {
     fetchUserProfile();
     fetchUserStories();
-  }, [id]);
+  }, [id, currentUser]);
 
   const fetchUserProfile = async () => {
     try {
