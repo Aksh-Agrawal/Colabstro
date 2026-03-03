@@ -685,3 +685,154 @@
     gap: 18px;
   }
 }
+
+/* ═══════════════════════════════════
+   DARK THEME OVERRIDES
+   ═══════════════════════════════════ */
+[data-theme="dark"] .landing-page {
+  --lp-navy: #e8e0d0;
+  --lp-gold: #d4b85a;
+  --lp-gold-light: #3a3220;
+  --lp-ivory: #0f1620;
+  --lp-ink: #e0d8c8;
+  --lp-parchment: #1a2438;
+  --lp-forest: #4a9a6a;
+  --lp-rose: #d06070;
+  --lp-muted: #9a9590;
+  --lp-border: #2a3448;
+
+  background: var(--lp-ivory);
+  color: var(--lp-ink);
+}
+
+[data-theme="dark"] .lp-hero {
+  background:
+    radial-gradient(
+      ellipse at 20% 80%,
+      rgba(212, 184, 90, 0.06) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 80% 20%,
+      rgba(10, 15, 30, 0.3) 0%,
+      transparent 50%
+    ),
+    var(--lp-ivory);
+}
+
+[data-theme="dark"] .hero-ink {
+  color: rgba(212, 184, 90, 0.03);
+}
+
+[data-theme="dark"] .hero-ink--right {
+  color: rgba(212, 184, 90, 0.04);
+}
+
+[data-theme="dark"] .testimonial-card {
+  background: #141c2b;
+  border-color: var(--lp-border);
+}
+
+[data-theme="dark"] .testimonial-card:hover {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .lp-testimonials {
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      rgba(212, 184, 90, 0.04),
+      transparent 70%
+    ),
+    var(--lp-ivory);
+}
+
+[data-theme="dark"] .feature-card {
+  background: #141c2b;
+  border-color: var(--lp-border);
+}
+
+[data-theme="dark"] .feature-card:hover {
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .lp-btn--primary {
+  background: var(--lp-gold);
+  color: #0a0f1a;
+}
+
+[data-theme="dark"] .lp-btn--primary:hover {
+  background: #e0c560;
+}
+
+[data-theme="dark"] .lp-btn--ghost {
+  border-color: var(--lp-border);
+  color: var(--lp-ink);
+}
+
+[data-theme="dark"] .lp-btn--ghost:hover {
+  background: rgba(212, 184, 90, 0.08);
+  border-color: var(--lp-gold);
+}
+
+[data-theme="dark"] .lp-how {
+  background: #060a12;
+  color: #e0d8c8;
+}
+
+[data-theme="dark"] .lp-how .section-title {
+  color: #e8e0d0;
+}
+
+[data-theme="dark"] .how-step h3 {
+  color: var(--lp-gold);
+}
+
+[data-theme="dark"] .how-step p {
+  color: rgba(232, 224, 208, 0.65);
+}
+
+[data-theme="dark"] .lp-final-cta {
+  background: #060a12;
+}
+
+[data-theme="dark"] .lp-footer {
+  background: #060a12;
+}
+
+/* Section titles and labels need light text in dark mode */
+[data-theme="dark"] .section-label {
+  color: var(--lp-gold);
+}
+
+[data-theme="dark"] .label-line {
+  background: rgba(212, 184, 90, 0.3);
+}
+
+[data-theme="dark"] .section-title {
+  color: var(--lp-ink);
+}
+
+[data-theme="dark"] .section-subtitle {
+  color: var(--lp-muted);
+}
+
+[data-theme="dark"] .quote-mark {
+  color: rgba(212, 184, 90, 0.15);
+}
+
+[data-theme="dark"] .testimonial-text {
+  color: var(--lp-ink);
+}
+
+[data-theme="dark"] .testimonial-author {
+  color: var(--lp-muted);
+}
+
+[data-theme="dark"] .cta-inner h2 {
+  color: var(--lp-ink);
+}
+
+[data-theme="dark"] .cta-inner p {
+  color: var(--lp-muted);
+}

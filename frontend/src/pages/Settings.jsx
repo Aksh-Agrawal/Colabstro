@@ -10,14 +10,19 @@ import {
   FaArrowLeft,
   FaCamera,
   FaTrash,
+  FaPalette,
+  FaSun,
+  FaMoon,
 } from "react-icons/fa";
 import api from "../utils/api";
 import ImageUpload from "../components/ImageUpload";
+import { useTheme } from "../context/ThemeContext";
 import "./Settings.css";
 
 const Settings = () => {
   const { user, updateUser, logout } = useAuth();
   const navigate = useNavigate();
+  const { theme, setTheme, isDark } = useTheme();
   const [activeTab, setActiveTab] = useState("profile");
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -171,6 +176,12 @@ const Settings = () => {
               onClick={() => setActiveTab("account")}
             >
               <FaTrash /> Account
+            </button>
+            <button
+              className={`settings-tab ${activeTab === "appearance" ? "active" : ""}`}
+              onClick={() => setActiveTab("appearance")}
+            >
+              <FaPalette /> Appearance
             </button>
           </div>
 
@@ -360,6 +371,45 @@ const Settings = () => {
                         <FaTrash /> Delete Account
                       </button>
                     </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Appearance Tab */}
+            {activeTab === "appearance" && (
+              <div className="settings-section">
+                <h2>Appearance</h2>
+                <p className="section-description">
+                  Customize how ColabStro looks for you
+                </p>
+
+                <div className="theme-section">
+                  <h3 className="theme-section-title">Theme</h3>
+                  <p className="theme-section-desc">
+                    Choose between light and dark mode
+                  </p>
+
+                  <div className="theme-options">
+                    <button
+                      className={`theme-option ${theme === "light" ? "active" : ""}`}
+                      onClick={() => setTheme("light")}
+                    >
+                      <div className="theme-option-preview theme-preview-light">
+                        <FaSun />
+                      </div>
+                      <span className="theme-option-label">Light</span>
+                    </button>
+
+                    <button
+                      className={`theme-option ${theme === "dark" ? "active" : ""}`}
+                      onClick={() => setTheme("dark")}
+                    >
+                      <div className="theme-option-preview theme-preview-dark">
+                        <FaMoon />
+                      </div>
+                      <span className="theme-option-label">Dark</span>
+                    </button>
                   </div>
                 </div>
               </div>

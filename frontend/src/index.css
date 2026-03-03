@@ -56,6 +56,50 @@
   --font-accent: "Cormorant Garamond", "Playfair Display", serif;
 }
 
+/* ===========================
+   Dark Theme Overrides
+   =========================== */
+[data-theme="dark"] {
+  /* Core palette */
+  --color-base: #e8e0d0;
+  --color-dark: #0a0f1a;
+  --color-accent: #d4b85a;
+
+  /* Derived tones */
+  --color-mid: #8a8070;
+  --color-light: #1e2636;
+  --color-border: #2a3448;
+  --color-surface: #141c2b;
+  --color-muted: #6a6560;
+
+  /* Semantic text */
+  --text-primary: #e0d8c8;
+  --text-secondary: #b8b0a0;
+  --text-muted: #7a7570;
+  --text-dim: #5a5550;
+
+  /* Backgrounds */
+  --bg-color: #0f1620;
+  --bg-secondary: #141c2b;
+  --bg-tertiary: #1a2438;
+  --bg-hover: #1e2a40;
+
+  /* Borders */
+  --border-color: #2a3448;
+  --border-light: #1e2a3e;
+
+  /* Primary */
+  --primary-color: #d4b85a;
+  --primary-dark: #c9a84c;
+  --primary-light: #3a3220;
+
+  /* Status */
+  --success: #4a9a6a;
+  --warning: #d4a020;
+  --error: #d06070;
+  --info: #4a8af5;
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--bg-color);
@@ -327,4 +371,210 @@ hr,
   .grid-3 {
     grid-template-columns: 1fr;
   }
+}
+
+/* ===========================
+   Dark Theme — Global Overrides
+   =========================== */
+
+/* Smooth transition when toggling */
+body,
+.app,
+main,
+.card,
+.settings-container,
+.settings-page,
+.form-group input,
+.form-group textarea,
+.form-group select {
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
+}
+
+[data-theme="dark"] body {
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .btn-primary {
+  background-color: var(--color-accent);
+  color: var(--color-dark);
+}
+
+[data-theme="dark"] .btn-primary:hover {
+  background-color: #e0c560;
+}
+
+[data-theme="dark"] .btn-secondary {
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+[data-theme="dark"] .form-group input,
+[data-theme="dark"] .form-group textarea,
+[data-theme="dark"] .form-group select {
+  background-color: var(--bg-tertiary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .form-group input:focus,
+[data-theme="dark"] .form-group textarea:focus,
+[data-theme="dark"] .form-group select:focus {
+  border-color: var(--color-accent);
+}
+
+[data-theme="dark"] .form-group label {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .card {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .spinner {
+  border-color: var(--border-color);
+  border-top-color: var(--color-accent);
+}
+
+[data-theme="dark"] ::selection {
+  background: rgba(212, 184, 90, 0.3);
+}
+
+/* --- Dark: Home page overrides --- */
+[data-theme="dark"] .search-btn {
+  background: var(--color-accent);
+  color: var(--color-dark);
+}
+
+[data-theme="dark"] .search-btn:hover {
+  background: #e0c560;
+}
+
+[data-theme="dark"] .search-wrapper:focus-within {
+  border-color: var(--color-accent);
+}
+
+[data-theme="dark"] .genre-pill:hover {
+  border-color: var(--color-accent);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .genre-pill.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-dark);
+}
+
+[data-theme="dark"] .page-btn:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+[data-theme="dark"] .page-num:hover {
+  border-color: var(--color-accent);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .page-num.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-dark);
+}
+
+/* --- Dark: Dashboard overrides --- */
+[data-theme="dark"] .filter-tab:hover {
+  border-color: var(--color-accent);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .filter-tab.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-dark);
+}
+
+/* --- Dark: Settings overrides --- */
+[data-theme="dark"] .settings-tab.active {
+  background: var(--color-accent);
+  color: var(--color-dark);
+}
+
+[data-theme="dark"] .settings-container {
+  background: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .settings-form input,
+[data-theme="dark"] .settings-form textarea {
+  background: var(--bg-tertiary);
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .settings-form input:focus,
+[data-theme="dark"] .settings-form textarea:focus {
+  border-color: var(--color-accent);
+}
+
+/* --- Dark: Auth overrides --- */
+[data-theme="dark"] .auth-form input:focus {
+  border-color: var(--color-accent);
+}
+
+[data-theme="dark"] .btn-google:hover {
+  border-color: var(--color-accent);
+}
+
+/* --- Dark: StoryDetail overrides --- */
+[data-theme="dark"] .branch-card:hover {
+  border-color: var(--color-accent);
+}
+
+/* --- Dark: StoryCard overrides --- */
+[data-theme="dark"] .story-card:hover {
+  border-color: var(--color-accent);
+}
+
+/* --- Dark: StoryEditor overrides --- */
+[data-theme="dark"] .editor-wrapper:focus-within {
+  border-color: var(--color-accent);
+}
+
+/* --- Dark: ImageUpload overrides --- */
+[data-theme="dark"] .upload-area:hover,
+[data-theme="dark"] .upload-area.drag-over {
+  border-color: var(--color-accent);
+}
+
+/* --- Dark: CreateStory overrides --- */
+[data-theme="dark"] .story-form input:focus,
+[data-theme="dark"] .story-form textarea:focus,
+[data-theme="dark"] .story-form select:focus {
+  border-color: var(--color-accent);
+}
+
+/* Scrollbar for dark theme */
+[data-theme="dark"] ::-webkit-scrollbar {
+  width: 8px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted);
 }

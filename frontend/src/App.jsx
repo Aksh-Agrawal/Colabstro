@@ -7,6 +7,7 @@ import {
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { ThemeProvider, useTheme } from "./context/ThemeContext";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Landing from "./pages/Landing";
@@ -28,88 +29,98 @@ const RootRoute = () => {
   return <Landing />;
 };
 
+// Toast wrapper to pick up theme
+const ThemedToast = () => {
+  const { isDark } = useTheme();
+  return (
+    <ToastContainer
+      position="top-right"
+      autoClose={3000}
+      hideProgressBar={false}
+      newestOnTop
+      closeOnClick
+      rtl={false}
+      pauseOnFocusLoss
+      draggable
+      pauseOnHover
+      theme={isDark ? "dark" : "light"}
+    />
+  );
+};
+
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <div className="app">
-          <Navbar />
-          <main style={{ flex: 1 }}>
-            <Routes>
-              <Route path="/" element={<RootRoute />} />
-              <Route path="/stories" element={<Home />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <PrivateRoute>
-                    <Dashboard />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/create-story"
-                element={
-                  <PrivateRoute>
-                    <CreateStory />
-                  </PrivateRoute>
-                }
-              />
-              <Route path="/story/:id" element={<StoryDetail />} />
-              <Route path="/profile/:id" element={<UserProfile />} />
-              <Route path="/chat" element={<CommunityChat />} />
-              <Route
-                path="/story/:id/edit"
-                element={
-                  <PrivateRoute>
-                    <CreateStory />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/branch/:parentId"
-                element={
-                  <PrivateRoute>
-                    <CreateBranch />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <PrivateRoute>
-                    <Profile />
-                  </PrivateRoute>
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <PrivateRoute>
-                    <Settings />
-                  </PrivateRoute>
-                }
-              />
-              <Route path="*" element={<Navigate to="/" />} />
-            </Routes>
-          </main>
-          <Footer />
-          <ToastContainer
-            position="top-right"
-            autoClose={3000}
-            hideProgressBar={false}
-            newestOnTop
-            closeOnClick
-            rtl={false}
-            pauseOnFocusLoss
-            draggable
-            pauseOnHover
-            theme="dark"
-          />
-        </div>
-      </Router>
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <Router>
+          <div className="app">
+            <Navbar />
+            <main style={{ flex: 1 }}>
+              <Routes>
+                <Route path="/" element={<RootRoute />} />
+                <Route path="/stories" element={<Home />} />
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <PrivateRoute>
+                      <Dashboard />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/create-story"
+                  element={
+                    <PrivateRoute>
+                      <CreateStory />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="/story/:id" element={<StoryDetail />} />
+                <Route path="/profile/:id" element={<UserProfile />} />
+                <Route path="/chat" element={<CommunityChat />} />
+                <Route
+                  path="/story/:id/edit"
+                  element={
+                    <PrivateRoute>
+                      <CreateStory />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/branch/:parentId"
+                  element={
+                    <PrivateRoute>
+                      <CreateBranch />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <PrivateRoute>
+                      <Profile />
+                    </PrivateRoute>
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <PrivateRoute>
+                      <Settings />
+                    </PrivateRoute>
+                  }
+                />
+                <Route path="*" element={<Navigate to="/" />} />
+              </Routes>
+            </main>
+            <Footer />
+            <ThemedToast />
+          </div>
+        </Router>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 

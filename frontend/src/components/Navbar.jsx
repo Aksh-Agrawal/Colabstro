@@ -1,5 +1,6 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import {
   FaPen,
   FaUser,
@@ -12,12 +13,15 @@ import {
   FaBookOpen,
   FaChevronDown,
   FaComments,
+  FaMoon,
+  FaSun,
 } from "react-icons/fa";
 import { useState, useRef, useEffect } from "react";
 import "./Navbar.css";
 
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -99,6 +103,16 @@ const Navbar = () => {
 
         {/* Right Actions */}
         <div className="navbar-right">
+          {/* Theme Toggle */}
+          <button
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Light mode" : "Dark mode"}
+          >
+            {isDark ? <FaSun /> : <FaMoon />}
+          </button>
+
           {isAuthenticated ? (
             <>
               <Link
