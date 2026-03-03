@@ -407,8 +407,17 @@
 }
 
 @media (max-width: 768px) {
+  .story-hero {
+    padding: 40px 16px 32px;
+    margin-bottom: 24px;
+  }
+
   .story-hero .story-title {
     font-size: 2rem;
+  }
+
+  .story-cover-image {
+    max-height: 320px;
   }
 
   .story-content {
@@ -417,5 +426,46 @@
 
   .story-text {
     font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .story-actions {
+    gap: 8px;
+  }
+
+  .story-meta-bar {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .story-hero {
+    padding: 30px 14px 24px;
+  }
+
+  .story-hero .story-title {
+    font-size: 1.6rem;
+  }
+
+  .story-cover-image {
+    max-height: 240px;
+  }
+
+  .story-content {
+    padding: 18px 16px;
+  }
+
+  .story-description {
+    font-size: 0.95rem;
+  }
+
+  .story-actions .btn {
+    padding: 7px 14px;
+    font-size: 0.8rem;
+  }
+
+  .story-content-container {
+    gap: 24px;
+    padding-bottom: 40px;
   }
 }

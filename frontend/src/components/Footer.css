@@ -200,7 +200,7 @@
 @media (max-width: 968px) {
   .footer-content {
     grid-template-columns: 1fr 1fr;
-    gap: 36px;
+    gap: 316px;
   }
 
   .footer-brand-col {

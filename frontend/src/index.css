@@ -100,6 +100,11 @@
   --info: #4a8af5;
 }
 
+html,
+body {
+  overflow-x: hidden;
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--bg-color);
@@ -370,6 +375,45 @@ hr,
   .grid-2,
   .grid-3 {
     grid-template-columns: 1fr;
+  }
+
+  .btn {
+    padding: 9px 18px;
+    font-size: 0.85rem;
+  }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+
+  .form-group textarea {
+    min-height: 150px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 12px;
+  }
+
+  .btn {
+    padding: 8px 14px;
+    font-size: 0.82rem;
+  }
+
+  .grid-2,
+  .grid-3 {
+    gap: 16px;
+  }
+
+  .card {
+    padding: 18px;
+  }
+
+  hr,
+  .divider {
+    margin: 24px 0;
   }
 }
 

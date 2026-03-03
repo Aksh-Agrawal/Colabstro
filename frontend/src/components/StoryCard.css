@@ -135,3 +135,49 @@
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .story-cover {
+    height: 160px;
+  }
+
+  .story-card > div:not(.story-cover) {
+    padding: 16px;
+  }
+
+  .story-title {
+    font-size: 1.05rem;
+  }
+
+  .story-excerpt {
+    font-size: 0.85rem;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    margin-bottom: 12px;
+  }
+
+  .story-stats {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .story-cover {
+    height: 140px;
+  }
+
+  .story-card > div:not(.story-cover) {
+    padding: 14px;
+  }
+
+  .story-header {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .story-title {
+    font-size: 1rem;
+  }
+}

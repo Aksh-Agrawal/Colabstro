@@ -115,3 +115,38 @@
 .image-upload-container .btn-danger:hover {
   background: #8f3f4d;
 }
+
+/* ===== Responsive ===== */
+@media (max-width: 768px) {
+  .image-upload-box {
+    height: 160px;
+  }
+
+  .image-preview {
+    max-height: 300px;
+  }
+
+  /* Make overlay always visible on touch devices */
+  .image-overlay {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.4);
+  }
+}
+
+@media (max-width: 480px) {
+  .image-upload-box {
+    height: 130px;
+  }
+
+  .image-preview {
+    max-height: 250px;
+  }
+
+  .upload-content p {
+    font-size: 0.82rem;
+  }
+
+  .upload-content small {
+    font-size: 0.75rem;
+  }
+}

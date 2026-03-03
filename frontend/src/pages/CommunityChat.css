@@ -568,4 +568,39 @@
   .chat-header h1 {
     font-size: 1.3rem;
   }
+
+  .share-panel {
+    max-height: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chat-page {
+    padding-top: 12px;
+    padding-bottom: 20px;
+  }
+
+  .chat-container {
+    height: calc(100vh - 160px);
+  }
+
+  .chat-message {
+    max-width: 92%;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+  }
+
+  .chat-header h1 {
+    font-size: 1.1rem;
+  }
+
+  .chat-input-container input,
+  .chat-input-container textarea {
+    font-size: 0.9rem;
+    padding: 10px 12px;
+  }
+
+  .share-panel {
+    max-height: 250px;
+  }
 }

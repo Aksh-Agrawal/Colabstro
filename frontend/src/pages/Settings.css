@@ -318,6 +318,8 @@
   .settings-sidebar {
     flex-direction: row;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
   }
 
   .settings-tab {
@@ -326,6 +328,10 @@
 
   .settings-header h1 {
     font-size: 1.6rem;
+  }
+
+  .theme-options {
+    flex-wrap: wrap;
   }
 }
 
