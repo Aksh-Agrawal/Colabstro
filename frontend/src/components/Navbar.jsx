@@ -11,6 +11,7 @@ import {
   FaTimes,
   FaBookOpen,
   FaChevronDown,
+  FaComments,
 } from "react-icons/fa";
 import { useState, useRef, useEffect } from "react";
 import "./Navbar.css";
@@ -69,6 +70,14 @@ const Navbar = () => {
             onClick={closeMobileMenu}
           >
             <FaBookOpen /> <span>Explore</span>
+          </Link>
+
+          <Link
+            to="/chat"
+            className={`nav-link ${isActive("/chat") ? "active" : ""}`}
+            onClick={closeMobileMenu}
+          >
+            <FaComments /> <span>Chat</span>
           </Link>
 
           {isAuthenticated && (

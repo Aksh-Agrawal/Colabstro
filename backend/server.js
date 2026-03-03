@@ -32,6 +32,7 @@ app.use("/api/stories", require("./routes/stories"));
 app.use("/api/branches", require("./routes/branches"));
 app.use("/api/suggestions", require("./routes/suggestions"));
 app.use("/api/upload", require("./routes/upload"));
+app.use("/api/chat", require("./routes/chat"));
 
 // Health check
 app.get("/api/health", (req, res) => {

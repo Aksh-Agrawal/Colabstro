@@ -19,6 +19,7 @@ import CreateBranch from "./pages/CreateBranch";
 import Profile from "./pages/Profile";
 import UserProfile from "./pages/UserProfile";
 import Settings from "./pages/Settings";
+import CommunityChat from "./pages/CommunityChat";
 import PrivateRoute from "./components/PrivateRoute";
 
 // Component to handle root route
@@ -56,6 +57,7 @@ function App() {
               />
               <Route path="/story/:id" element={<StoryDetail />} />
               <Route path="/profile/:id" element={<UserProfile />} />
+              <Route path="/chat" element={<CommunityChat />} />
               <Route
                 path="/story/:id/edit"
                 element={
