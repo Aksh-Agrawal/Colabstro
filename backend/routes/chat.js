@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const sanitizeHtml = require("sanitize-html");
+const { isProfane } = require("../utils/profanityFilter");
 const authMiddleware = require("../middleware/auth");
 const { getFirestore } = require("../config/firebase");
 
@@ -56,6 +57,16 @@ router.post("/messages", authMiddleware, async (req, res) => {
       return res
         .status(400)
         .json({ message: "Message must be under 500 characters" });
+    }
+
+    // Block abusive / vulgar / 18+ language
+    if (isProfane(text)) {
+      return res
+        .status(400)
+        .json({
+          message:
+            "Your message contains inappropriate language. Please keep the chat respectful.",
+        });
     }
 
     const db = getFirestore();
