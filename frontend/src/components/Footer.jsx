@@ -26,12 +26,17 @@ const Footer = () => {
         {/* Brand Column */}
         <div className="footer-col footer-brand-col">
           <Link to="/" className="footer-brand-link">
-            <img src="/logo.png" alt="ColabStro" className="footer-logo-img" />
+            <img
+              src="/logo-fi-1.png"
+              alt="ColabStro"
+              className="footer-logo-img"
+            />
             <span className="footer-brand-name">ColabStro</span>
           </Link>
           <p className="footer-tagline">
-            Where stories are written together. A collaborative platform for
-            writers to create, share, and branch narratives.
+            Where stories and poems are written together. A collaborative
+            platform for writers to create, share, and branch narratives and
+            poetry.
           </p>
         </div>
 
@@ -40,7 +45,7 @@ const Footer = () => {
           <h4 className="footer-col-title">Navigate</h4>
           <nav className="footer-nav">
             <Link to="/stories">
-              <FaBookOpen /> Explore Stories
+              <FaBookOpen /> Explore Stories & Poems
             </Link>
             <Link to="/chat">
               <FaComments /> Community Chat
@@ -48,7 +53,7 @@ const Footer = () => {
             {isAuthenticated ? (
               <>
                 <Link to="/create-story">
-                  <FaPen /> Write a Story
+                  <FaPen /> Write a Story or Poem
                 </Link>
               </>
             ) : (
@@ -65,9 +70,10 @@ const Footer = () => {
           <h4 className="footer-col-title">About</h4>
           <div className="footer-about-text">
             <p>
-              ColabStro empowers storytellers to collaborate on branching
-              narratives. Every story can spark new directions — fork, extend,
-              and reimagine tales with a vibrant community of writers.
+              ColabStro empowers storytellers and poets to collaborate on
+              branching narratives and poetry. Every story or poem can spark new
+              directions — fork, extend, and reimagine tales with a vibrant
+              community of writers.
             </p>
           </div>
           <nav className="footer-nav footer-legal-nav">
@@ -82,7 +88,7 @@ const Footer = () => {
         <div className="container footer-bottom-inner">
           <span className="footer-copyright">
             © {currentYear} ColabStro. Crafted with{" "}
-            <FaHeart className="footer-heart" /> for storytellers.
+            <FaHeart className="footer-heart" /> for storytellers & poets.
           </span>
           <div className="footer-bottom-links">
             <Link to="/stories">Stories</Link>

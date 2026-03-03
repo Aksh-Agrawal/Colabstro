@@ -112,7 +112,7 @@ const UserProfile = () => {
             className="btn btn-primary"
             style={{ marginTop: "16px" }}
           >
-            Browse Stories
+            Browse Stories & Poems
           </Link>
         </div>
       </div>
@@ -183,7 +183,7 @@ const UserProfile = () => {
             </span>
           </div>
           <div className="stat-item">
-            <span className="stat-label">Stories</span>
+            <span className="stat-label">Works</span>
             <span className="stat-value">{stories.length}</span>
           </div>
           <div className="stat-item">
@@ -204,7 +204,7 @@ const UserProfile = () => {
       {/* User's Stories */}
       <div className="user-stories-section">
         <h2 className="section-heading">
-          <FaBook /> Stories by {profileUser.username}
+          <FaBook /> Works by {profileUser.username}
         </h2>
         {stories.length > 0 ? (
           <div className="user-stories-grid">
@@ -246,7 +246,7 @@ const UserProfile = () => {
             ))}
           </div>
         ) : (
-          <p className="text-muted">No published stories yet.</p>
+          <p className="text-muted">No published works yet.</p>
         )}
       </div>
     </div>

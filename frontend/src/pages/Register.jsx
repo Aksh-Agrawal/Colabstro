@@ -75,7 +75,9 @@ const Register = () => {
       <div className="auth-container">
         <div className="auth-card card">
           <h1>Create Account</h1>
-          <p className="auth-subtitle">Join our community of storytellers</p>
+          <p className="auth-subtitle">
+            Join our community of storytellers & poets
+          </p>
 
           <form onSubmit={handleSubmit} className="auth-form">
             {/* Honeypot field — hidden from real users, bots fill it */}

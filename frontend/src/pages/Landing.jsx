@@ -9,7 +9,7 @@ const Landing = () => {
   const observerRef = useRef(null);
 
   // Typewriter effect
-  const fullText = "Where Stories Are Written Together.";
+  const fullText = "Where Stories & Poems Are Written Together.";
   useEffect(() => {
     let i = 0;
     const interval = setInterval(() => {
@@ -66,20 +66,23 @@ const Landing = () => {
 
         <div className="lp-container hero-inner">
           <span className="hero-ornament">❦</span>
-          <p className="hero-eyebrow">A Collaborative Story Platform</p>
+          <p className="hero-eyebrow">
+            A Collaborative Story & Poetry Platform
+          </p>
           <h1 className="hero-headline">
             {typedText}
             <span className="typewriter-cursor">|</span>
           </h1>
           <p className="hero-tagline">
-            Craft branching narratives, co-author with a global community, and
-            let every reader choose their own path through your world.
+            Craft branching narratives and poetry, co-author with a global
+            community, and let every reader choose their own path through your
+            world.
           </p>
           <div className="hero-cta-group">
             {isAuthenticated ? (
               <>
                 <Link to="/create-story" className="lp-btn lp-btn--primary">
-                  Begin Your Story
+                  Begin Your Story or Poem
                   <svg
                     width="18"
                     height="18"
@@ -153,8 +156,8 @@ const Landing = () => {
               </div>
               <h3>Real-Time Co-Writing</h3>
               <p>
-                Invite co-authors to build stories together. Branch narratives,
-                merge ideas, and watch your world grow in real time.
+                Invite co-authors to build stories and poems together. Branch
+                narratives, merge ideas, and watch your world grow in real time.
               </p>
             </div>
 
@@ -204,8 +207,9 @@ const Landing = () => {
               </div>
               <h3>Genre & Tags</h3>
               <p>
-                Organize and discover stories across genres — from fantasy epics
-                to noir mysteries. Find your niche or explore something new.
+                Organize and discover stories and poems across genres — from
+                fantasy epics to noir mysteries to lyrical verse. Find your
+                niche or explore something new.
               </p>
             </div>
 
@@ -247,7 +251,7 @@ const Landing = () => {
             <span className="label-line" />
           </div>
           <h2 className="section-title reveal-on-scroll">
-            Three steps to your next great story.
+            Three steps to your next great story or poem.
           </h2>
 
           <div className="how-steps">
@@ -300,7 +304,7 @@ const Landing = () => {
           </h2>
           <p>
             Join thousands of writers and readers shaping the future of
-            collaborative fiction. No credit card required.
+            collaborative fiction and poetry. No credit card required.
           </p>
           {isAuthenticated ? (
             <Link

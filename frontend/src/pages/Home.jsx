@@ -13,6 +13,7 @@ const Home = () => {
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [genre, setGenre] = useState("All");
+  const [contentType, setContentType] = useState("all");
   const [sortBy, setSortBy] = useState("newest");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -34,7 +35,7 @@ const Home = () => {
 
   useEffect(() => {
     fetchStories();
-  }, [page, genre, sortBy, appliedSearch]);
+  }, [page, genre, sortBy, appliedSearch, contentType]);
 
   const fetchStories = async () => {
     try {
@@ -42,6 +43,7 @@ const Home = () => {
       const params = { page, limit: 12 };
       if (genre !== "All") params.genre = genre;
       if (appliedSearch) params.search = appliedSearch;
+      if (contentType !== "all") params.contentType = contentType;
 
       const response = await api.get("/stories", { params });
       setStories(response.data.stories);
@@ -64,6 +66,7 @@ const Home = () => {
     setSearch("");
     setAppliedSearch("");
     setGenre("All");
+    setContentType("all");
     setPage(1);
   };
 
@@ -75,7 +78,7 @@ const Home = () => {
           <div className="explore-header-text">
             <h1 className="explore-title">Explore</h1>
             <p className="explore-subtitle">
-              Browse community stories across every genre.
+              Browse community stories and poems across every genre.
             </p>
           </div>
 
@@ -85,7 +88,7 @@ const Home = () => {
               <FaSearch className="search-icon" />
               <input
                 type="text"
-                placeholder="Search stories..."
+                placeholder="Search stories & poems..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="search-input"
@@ -108,6 +111,28 @@ const Home = () => {
       </section>
 
       <hr className="section-rule" />
+
+      {/* Content Type Filter */}
+      <section className="genre-section container">
+        <div className="genre-pills" style={{ marginBottom: "12px" }}>
+          {[
+            { value: "all", label: "All Types" },
+            { value: "story", label: "Stories" },
+            { value: "poem", label: "Poems" },
+          ].map((t) => (
+            <button
+              key={t.value}
+              className={`genre-pill ${contentType === t.value ? "active" : ""}`}
+              onClick={() => {
+                setContentType(t.value);
+                setPage(1);
+              }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* Genre Filters */}
       <section className="genre-section container">
@@ -135,15 +160,19 @@ const Home = () => {
               ? `${genre}`
               : appliedSearch
                 ? `Results for "${appliedSearch}"`
-                : "All Stories"}
+                : contentType === "poem"
+                  ? "All Poems"
+                  : contentType === "story"
+                    ? "All Stories"
+                    : "All Stories & Poems"}
           </h2>
           <span className="results-count">
-            {total} {total === 1 ? "story" : "stories"}
+            {total} {total === 1 ? "result" : "results"}
           </span>
         </div>
 
         <div className="results-actions">
-          {(genre !== "All" || appliedSearch) && (
+          {(genre !== "All" || appliedSearch || contentType !== "all") && (
             <button className="clear-filters-btn" onClick={clearSearch}>
               Clear Filters
             </button>
@@ -219,19 +248,19 @@ const Home = () => {
           <div className="explore-empty">
             <h3>No stories found</h3>
             <p>
-              {search || genre !== "All"
+              {search || genre !== "All" || contentType !== "all"
                 ? "Try adjusting your filters or search terms."
-                : "Be the first to share your story."}
+                : "Be the first to share your story or poem."}
             </p>
             <div className="empty-actions">
-              {(search || genre !== "All") && (
+              {(search || genre !== "All" || contentType !== "all") && (
                 <button className="btn btn-secondary" onClick={clearSearch}>
                   Clear Filters
                 </button>
               )}
               {isAuthenticated && (
                 <Link to="/create-story" className="btn btn-primary">
-                  Create Story
+                  Create Story / Poem
                 </Link>
               )}
             </div>

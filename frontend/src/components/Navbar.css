@@ -45,7 +45,7 @@
 /* ---- Brand ---- */
 .navbar-brand {
   text-decoration: none;
-  flex-shrink: 0;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -95,10 +95,9 @@
 .navbar-center {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  flex: 1 1 auto;
 }
 
 .nav-link {
@@ -175,7 +174,7 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  flex-shrink: 0;
+  flex: 0 0 auto;
 }
 
 /* Write Button */
@@ -533,12 +532,12 @@
     -webkit-backdrop-filter: blur(16px);
     flex-direction: column;
     align-items: stretch;
+    justify-content: flex-start;
     gap: 4px;
     padding: 80px 20px 24px;
     border-left: 1px solid rgba(201, 168, 76, 0.12);
     transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    transform: none;
-    left: auto;
+    flex: none;
     z-index: 1002;
   }
 

@@ -39,11 +39,11 @@ const Dashboard = () => {
         <div>
           <h1>Welcome back, {user?.username}!</h1>
           <p className="dashboard-subtitle">
-            Continue your storytelling journey
+            Continue your storytelling & poetry journey
           </p>
         </div>
         <Link to="/create-story" className="btn btn-primary">
-          <FaPen /> Write New Story
+          <FaPen /> Write New
         </Link>
       </div>
 
@@ -52,7 +52,7 @@ const Dashboard = () => {
           <FaBook className="stat-icon" />
           <div>
             <h3>{stories.length}</h3>
-            <p>Total Stories</p>
+            <p>Total Works</p>
           </div>
         </div>
         <div className="stat-card card">
@@ -73,7 +73,7 @@ const Dashboard = () => {
 
       <div className="dashboard-content">
         <div className="dashboard-filters">
-          <h2>My Stories</h2>
+          <h2>My Works</h2>
           <div className="filter-tabs">
             <button
               className={`filter-tab ${filter === "all" ? "active" : ""}`}
@@ -99,7 +99,7 @@ const Dashboard = () => {
         {loading ? (
           <div className="loading">
             <div className="spinner"></div>
-            <p>Loading your stories...</p>
+            <p>Loading your works...</p>
           </div>
         ) : filteredStories.length > 0 ? (
           <div className="grid grid-3">
@@ -109,9 +109,9 @@ const Dashboard = () => {
           </div>
         ) : (
           <div className="no-stories">
-            <p>No stories found.</p>
+            <p>No works found.</p>
             <Link to="/create-story" className="btn btn-primary">
-              <FaPen /> Create Your First Story
+              <FaPen /> Create Your First Story or Poem
             </Link>
           </div>
         )}

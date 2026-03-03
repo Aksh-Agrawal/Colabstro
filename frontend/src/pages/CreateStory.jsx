@@ -23,6 +23,7 @@ const CreateStory = () => {
     tags: "",
     coverImage: "",
     status: "draft",
+    contentType: "story",
   });
 
   // Keep a ref that always has the latest formData (avoids stale closures)
@@ -86,9 +87,12 @@ const CreateStory = () => {
         tags: story.tags.join(", "),
         coverImage: story.coverImage || "",
         status: story.status,
+        contentType: story.contentType || "story",
       });
     } catch (error) {
-      toast.error("Error loading story");
+      toast.error(
+        `Error loading ${formData.contentType === "poem" ? "poem" : "story"}`,
+      );
       navigate("/dashboard");
     }
   };
@@ -133,19 +137,29 @@ const CreateStory = () => {
       let response;
       if (id) {
         response = await api.put(`/stories/${id}`, dataToSend);
-        toast.success("Story updated successfully!");
       } else {
         response = await api.post("/stories", dataToSend);
-        toast.success("Story created successfully!");
       }
+
+      toast.success(
+        id
+          ? `${formData.contentType === "poem" ? "Poem" : "Story"} updated successfully!`
+          : `${formData.contentType === "poem" ? "Poem" : "Story"} created successfully!`,
+      );
 
       navigate(`/story/${response.data.story.id}`);
     } catch (error) {
-      toast.error(error.response?.data?.message || "Failed to save story");
+      toast.error(
+        error.response?.data?.message ||
+          `Failed to save ${formData.contentType === "poem" ? "poem" : "story"}`,
+      );
     } finally {
       setLoading(false);
     }
   };
+
+  const typeLabel = formData.contentType === "poem" ? "Poem" : "Story";
+  const typeLabelLower = formData.contentType === "poem" ? "poem" : "story";
 
   return (
     <div className="create-story-page container">
@@ -153,7 +167,7 @@ const CreateStory = () => {
         <button onClick={() => navigate(-1)} className="btn btn-secondary">
           <FaArrowLeft /> Back
         </button>
-        <h1>{id ? "Edit Story" : "Create New Story"}</h1>
+        <h1>{id ? `Edit ${typeLabel}` : `Create New ${typeLabel}`}</h1>
       </div>
 
       <form
@@ -164,7 +178,20 @@ const CreateStory = () => {
           <h2 className="section-title">Basic Information</h2>
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="title">Story Title *</label>
+              <label htmlFor="contentType">Content Type</label>
+              <select
+                id="contentType"
+                name="contentType"
+                value={formData.contentType}
+                onChange={handleChange}
+              >
+                <option value="story">Story</option>
+                <option value="poem">Poem</option>
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="title">{typeLabel} Title *</label>
               <input
                 type="text"
                 id="title"
@@ -213,7 +240,7 @@ const CreateStory = () => {
               name="description"
               value={formData.description}
               onChange={handleChange}
-              placeholder="Write a short summary of your story to attract readers..."
+              placeholder={`Write a short summary of your ${typeLabelLower} to attract readers...`}
               maxLength={500}
               rows={3}
               className="description-textarea"
@@ -225,15 +252,15 @@ const CreateStory = () => {
         </div>
 
         <div className="form-section">
-          <h2 className="section-title">Your Story</h2>
+          <h2 className="section-title">Your {typeLabel}</h2>
           <div className="form-group">
-            <label>Story Content *</label>
+            <label>{typeLabel} Content *</label>
             <StoryEditor
               content={formData.content}
               onChange={(html) =>
                 setFormData((prev) => ({ ...prev, content: html }))
               }
-              placeholder="Start writing your story... Let your imagination flow!"
+              placeholder={`Start writing your ${typeLabelLower}... Let your imagination flow!`}
             />
           </div>
         </div>
@@ -290,7 +317,7 @@ const CreateStory = () => {
             <FaSave /> Save as Draft
           </button>
           <button type="submit" className="btn btn-primary" disabled={loading}>
-            <FaSave /> {id ? "Update Story" : "Publish Story"}
+            <FaSave /> {id ? `Update ${typeLabel}` : `Publish ${typeLabel}`}
           </button>
         </div>
       </form>

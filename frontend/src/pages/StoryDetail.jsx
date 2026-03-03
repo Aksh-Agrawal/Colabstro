@@ -73,7 +73,7 @@ const StoryDetail = () => {
     if (window.confirm("Are you sure you want to delete this story?")) {
       try {
         await api.delete(`/stories/${id}`);
-        toast.success("Story deleted successfully");
+        toast.success(`${typeLabel} deleted successfully`);
         navigate("/dashboard");
       } catch (error) {
         toast.error("Error deleting story");
@@ -114,17 +114,19 @@ const StoryDetail = () => {
     return (
       <div className="loading">
         <div className="spinner"></div>
-        <p>Loading story...</p>
+        <p>Loading...</p>
       </div>
     );
   }
 
   if (!story) {
-    return <div className="container">Story not found</div>;
+    return <div className="container">Content not found</div>;
   }
 
   const isAuthor = user?.id === story.author?.id;
   const isLiked = story.likes?.includes(user?.id);
+  const isPoem = story.contentType === "poem";
+  const typeLabel = isPoem ? "Poem" : "Story";
 
   return (
     <div className="story-detail-page">
@@ -158,6 +160,7 @@ const StoryDetail = () => {
             </div>
             <span className="story-date">{formatDate(story.createdAt)}</span>
             <span className="badge">{story.genre}</span>
+            {isPoem && <span className="badge badge-primary">Poem</span>}
             {!story.isOriginal && (
               <span className="badge badge-primary">Branch</span>
             )}
@@ -213,7 +216,7 @@ const StoryDetail = () => {
           {branches.length > 0 && (
             <div className="branches-section">
               <h2>
-                <FaCodeBranch /> Story Branches ({branches.length})
+                <FaCodeBranch /> {typeLabel} Branches ({branches.length})
               </h2>
               <div className="branches-grid">
                 {branches.map((branch) => (
@@ -327,7 +330,8 @@ const StoryDetail = () => {
                 ))
               ) : (
                 <p className="no-suggestions">
-                  No suggestions yet. Be the first to help improve this story!
+                  No suggestions yet. Be the first to help improve this{" "}
+                  {typeLabel.toLowerCase()}!
                 </p>
               )}
             </div>
@@ -337,7 +341,7 @@ const StoryDetail = () => {
         <div className="story-sidebar">
           {story.parentStory && (
             <div className="parent-story-card card">
-              <h3>Parent Story</h3>
+              <h3>Parent {typeLabel}</h3>
               <Link
                 to={`/story/${story.parentStory.id}`}
                 className="parent-link"

@@ -15,6 +15,7 @@ class Story {
     this.parentStory = data.parentStory || null;
     this.branches = data.branches || [];
     this.status = data.status || "draft";
+    this.contentType = data.contentType || "story";
     this.coverImage = data.coverImage || "";
     this.createdAt = data.createdAt || new Date().toISOString();
     this.updatedAt = data.updatedAt || new Date().toISOString();
@@ -39,6 +40,7 @@ class Story {
       parentStory: story.parentStory,
       branches: story.branches,
       status: story.status,
+      contentType: story.contentType,
       coverImage: story.coverImage,
       createdAt: story.createdAt,
       updatedAt: story.updatedAt,
@@ -135,6 +137,9 @@ class Story {
     if (filters.parentStory !== undefined) {
       query = query.where("parentStory", "==", filters.parentStory);
     }
+    if (filters.contentType) {
+      query = query.where("contentType", "==", filters.contentType);
+    }
 
     // Apply sorting
     query = query.orderBy("createdAt", "desc");
@@ -190,6 +195,9 @@ class Story {
     }
     if (filters.author) {
       query = query.where("author", "==", filters.author);
+    }
+    if (filters.contentType) {
+      query = query.where("contentType", "==", filters.contentType);
     }
 
     const snapshot = await query.get();

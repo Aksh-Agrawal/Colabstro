@@ -87,6 +87,8 @@ const CreateBranch = () => {
     );
   }
 
+  const typeLabel = parentStory?.contentType === "poem" ? "Poem" : "Story";
+
   return (
     <div className="create-story-page container">
       <div className="page-header">
@@ -94,7 +96,7 @@ const CreateBranch = () => {
           <FaArrowLeft /> Back
         </button>
         <h1>
-          <FaCodeBranch /> Create Story Branch
+          <FaCodeBranch /> Create {typeLabel} Branch
         </h1>
       </div>
 
@@ -104,9 +106,10 @@ const CreateBranch = () => {
       >
         <h3>Branching from: {parentStory.title}</h3>
         <p style={{ color: "var(--text-secondary)", marginTop: "8px" }}>
-          The original story content is pre-loaded below. Continue writing your
-          own version after the separator. Your branch won't affect the original
-          story.
+          The original {typeLabel.toLowerCase()} content is pre-loaded below.
+          Continue writing your own version after the separator. Your branch
+          won't affect the original
+          {typeLabel.toLowerCase()}.
         </p>
       </div>
 
@@ -126,7 +129,7 @@ const CreateBranch = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="content">Your Story Continuation *</label>
+          <label htmlFor="content">Your {typeLabel} Continuation *</label>
           <p
             style={{
               fontSize: "14px",
@@ -134,8 +137,8 @@ const CreateBranch = () => {
               marginBottom: "8px",
             }}
           >
-            The original story is shown below. Continue writing after the
-            separator line.
+            The original {typeLabel.toLowerCase()} is shown below. Continue
+            writing after the separator line.
           </p>
           <textarea
             id="content"

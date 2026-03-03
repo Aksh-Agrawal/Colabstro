@@ -37,8 +37,8 @@ const TermsOfService = () => {
         <h2>3. User Content</h2>
         <ul>
           <li>
-            You retain ownership of the stories, branches, suggestions, and
-            other content you create.
+            You retain ownership of the stories, poems, branches, suggestions,
+            and other content you create.
           </li>
           <li>
             By publishing content publicly, you grant ColabStro a non-exclusive,
@@ -71,10 +71,10 @@ const TermsOfService = () => {
       <section>
         <h2>5. Branching & Collaboration</h2>
         <p>
-          ColabStro allows users to create branches of publicly shared stories.
-          By setting a story to &quot;Public,&quot; you acknowledge that other
-          users may create derivative branches based on your work, with
-          attribution to the original.
+          ColabStro allows users to create branches of publicly shared stories
+          and poems. By setting a story or poem to &quot;Public,&quot; you
+          acknowledge that other users may create derivative branches based on
+          your work, with attribution to the original.
         </p>
       </section>
 

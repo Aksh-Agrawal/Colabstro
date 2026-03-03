@@ -46,7 +46,7 @@ router.get("/", async (req, res) => {
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 20;
     const offset = (page - 1) * limit;
-    const { genre, search, author } = req.query;
+    const { genre, search, author, contentType } = req.query;
 
     let filters = { status: "published", mode: "public" };
 
@@ -56,6 +56,10 @@ router.get("/", async (req, res) => {
 
     if (author) {
       filters.author = author;
+    }
+
+    if (contentType && contentType !== "all") {
+      filters.contentType = contentType;
     }
 
     // Firestore doesn't support full-text search natively,
@@ -152,6 +156,10 @@ router.post(
       .optional()
       .isLength({ max: 50 })
       .withMessage("Genre must be under 50 characters"),
+    body("contentType")
+      .optional()
+      .isIn(["story", "poem"])
+      .withMessage("Content type must be story or poem"),
   ],
   async (req, res) => {
     try {
@@ -169,6 +177,7 @@ router.post(
         tags,
         coverImage,
         status,
+        contentType,
       } = req.body;
 
       const story = await Story.create({
@@ -181,6 +190,7 @@ router.post(
         tags: tags || [],
         coverImage: coverImage || "",
         status: status || "draft",
+        contentType: contentType || "story",
       });
 
       const populatedStory = await Story.findById(story.id);
@@ -225,6 +235,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
       tags,
       coverImage,
       status,
+      contentType,
     } = req.body;
 
     const updateData = {};
@@ -237,6 +248,7 @@ router.put("/:id", authMiddleware, async (req, res) => {
     if (tags) updateData.tags = tags;
     if (coverImage !== undefined) updateData.coverImage = coverImage;
     if (status) updateData.status = status;
+    if (contentType) updateData.contentType = contentType;
 
     const updatedStory = await Story.updateById(req.params.id, updateData);
 

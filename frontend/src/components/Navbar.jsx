@@ -63,7 +63,7 @@ const Navbar = () => {
       <div className="container navbar-content">
         {/* Brand */}
         <Link to="/" className="navbar-brand">
-          <img src="/logo.png" alt="ColabStro" className="brand-logo" />
+          <img src="/logo-fi-1.png" alt="ColabStro" className="brand-logo" />
           <span className="brand-text">ColabStro</span>
         </Link>
 

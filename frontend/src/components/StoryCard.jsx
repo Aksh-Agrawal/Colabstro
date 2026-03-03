@@ -29,7 +29,12 @@ const StoryCard = ({ story }) => {
         <h3 className="story-title">
           <Link to={`/story/${story.id}`}>{story.title}</Link>
         </h3>
-        <span className="badge">{story.genre}</span>
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+          {story.contentType === "poem" && (
+            <span className="badge badge-primary">Poem</span>
+          )}
+          <span className="badge">{story.genre}</span>
+        </div>
       </div>
 
       {story.description ? (
