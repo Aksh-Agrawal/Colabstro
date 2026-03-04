@@ -111,15 +111,19 @@ const StoryDetail = () => {
 
   const formatDateTime = (date) => {
     const d = new Date(date);
-    return d.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    }) + " at " + d.toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
+    return (
+      d.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+      }) +
+      " at " +
+      d.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      })
+    );
   };
 
   const wasUpdated = (story) => {
@@ -186,9 +190,13 @@ const StoryDetail = () => {
                 </Link>
               </div>
               <div className="story-dates">
-                <span className="story-date">Published {formatDateTime(story.createdAt)}</span>
+                <span className="story-date">
+                  Published {formatDateTime(story.createdAt)}
+                </span>
                 {wasUpdated(story) && (
-                  <span className="story-date story-updated">Updated {formatDateTime(story.updatedAt)}</span>
+                  <span className="story-date story-updated">
+                    Updated {formatDateTime(story.updatedAt)}
+                  </span>
                 )}
               </div>
               <span className="badge">{story.genre}</span>
