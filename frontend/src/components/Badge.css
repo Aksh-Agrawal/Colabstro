@@ -353,6 +353,42 @@
   height: fit-content;
 }
 
+.badges-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.badges-section-header h3 {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.1rem;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.badge-help-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  transition: all var(--transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-help-btn:hover {
+  color: var(--color-accent);
+  background: rgba(201, 168, 76, 0.08);
+}
+
 .badges-section h3 {
   font-family: var(--font-display, Georgia, serif);
   font-size: 1.1rem;
@@ -711,4 +747,199 @@
 
 [data-theme="dark"] .badge-item-rare .badge-item-icon {
   box-shadow: 0 0 12px rgba(206, 147, 216, 0.4);
+}
+
+/* ===== BADGE GUIDE MODAL ===== */
+
+.badge-guide-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 15, 25, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  animation: confirmFadeIn 0.25s ease;
+}
+
+.badge-guide-modal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  width: 480px;
+  max-width: 92vw;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(201, 168, 76, 0.06);
+  animation: confirmSlideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+/* Top accent bar */
+.badge-guide-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--color-accent) 30%,
+    var(--color-accent) 70%,
+    transparent 100%
+  );
+  opacity: 0.6;
+}
+
+.badge-guide-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 28px 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.badge-guide-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.badge-guide-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  transition: all var(--transition-base);
+  display: flex;
+  align-items: center;
+}
+
+.badge-guide-close:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.badge-guide-body {
+  overflow-y: auto;
+  padding: 20px 28px 28px;
+}
+
+.badge-guide-category {
+  margin-bottom: 24px;
+}
+
+.badge-guide-category:last-child {
+  margin-bottom: 0;
+}
+
+.badge-guide-category h4 {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-accent);
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.badge-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.badge-guide-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  transition: background var(--transition-fast);
+}
+
+.badge-guide-row:hover {
+  background: var(--bg-hover);
+}
+
+.badge-guide-icon {
+  font-size: 1.4rem;
+  flex-shrink: 0;
+  width: 32px;
+  text-align: center;
+}
+
+.badge-guide-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.badge-guide-name {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.badge-guide-how {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.badge-guide-rarity {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+/* ---- Dark Theme — Badge Guide ---- */
+[data-theme="dark"] .badge-guide-modal {
+  background: var(--color-surface);
+  border-color: rgba(201, 168, 76, 0.12);
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(201, 168, 76, 0.08);
+}
+
+[data-theme="dark"] .badge-guide-modal::before {
+  opacity: 0.4;
+}
+
+[data-theme="dark"] .badge-guide-header {
+  border-bottom-color: rgba(201, 168, 76, 0.1);
+}
+
+[data-theme="dark"] .badge-guide-category h4 {
+  border-bottom-color: rgba(201, 168, 76, 0.08);
+}
+
+[data-theme="dark"] .badge-guide-row:hover {
+  background: rgba(201, 168, 76, 0.05);
+}
+
+[data-theme="dark"] .badge-help-btn:hover {
+  background: rgba(201, 168, 76, 0.1);
 }
