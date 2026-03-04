@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useBadges } from "../context/BadgeContext";
 import api from "../utils/api";
 import { toast } from "react-toastify";
 import { FaSave, FaArrowLeft, FaEye } from "react-icons/fa";
@@ -11,6 +12,7 @@ import "./CreateStory.css";
 const CreateStory = () => {
   const { id } = useParams();
   const { user } = useAuth();
+  const { showNewBadges } = useBadges();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -193,6 +195,11 @@ const CreateStory = () => {
           ? `${typeLabel} updated successfully!`
           : `${typeLabel} created successfully!`,
       );
+
+      // Show badge popup if new badges were awarded
+      if (response.data.newBadges && response.data.newBadges.length > 0) {
+        setTimeout(() => showNewBadges(response.data.newBadges), 500);
+      }
 
       navigate(`/story/${response.data.story.id}`);
     } catch (error) {

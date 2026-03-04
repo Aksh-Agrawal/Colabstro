@@ -1,12 +1,15 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useBadges } from "../context/BadgeContext";
 import api from "../utils/api";
 import { toast } from "react-toastify";
 import { FaUser, FaSave, FaCamera, FaSpinner } from "react-icons/fa";
+import BadgeDisplay from "../components/BadgeDisplay";
 import "./Profile.css";
 
 const Profile = () => {
   const { user, updateUser } = useAuth();
+  const { myBadges, loaded: badgesLoaded } = useBadges();
   const [editing, setEditing] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [formData, setFormData] = useState({
@@ -195,6 +198,8 @@ const Profile = () => {
             <span className="stat-value">{user?.following?.length || 0}</span>
           </div>
         </div>
+
+        {badgesLoaded && <BadgeDisplay badges={myBadges} />}
       </div>
     </div>
   );

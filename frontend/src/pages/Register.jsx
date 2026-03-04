@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useBadges } from "../context/BadgeContext";
 import { toast } from "react-toastify";
 import { FaUser, FaEnvelope, FaLock, FaGoogle } from "react-icons/fa";
 import { signInWithPopup } from "firebase/auth";
@@ -21,6 +22,7 @@ const Register = () => {
   const [newUsername, setNewUsername] = useState("");
   const [pendingGoogleData, setPendingGoogleData] = useState(null);
   const { register, updateUser } = useAuth();
+  const { showNewBadges } = useBadges();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -36,9 +38,17 @@ const Register = () => {
     setLoading(true);
 
     try {
-      await register(formData.username, formData.email, formData.password);
+      const data = await register(
+        formData.username,
+        formData.email,
+        formData.password,
+      );
       toast.success("Registration successful!");
       navigate("/dashboard");
+      // Show badge popup if new badges (e.g., Early Adopter)
+      if (data.newBadges && data.newBadges.length > 0) {
+        setTimeout(() => showNewBadges(data.newBadges), 500);
+      }
     } catch (error) {
       toast.error(error.response?.data?.message || "Registration failed");
     } finally {
@@ -71,6 +81,10 @@ const Register = () => {
       } else {
         toast.success("Account created successfully!");
         navigate("/dashboard");
+        // Show badge popup if new badges
+        if (response.data.newBadges && response.data.newBadges.length > 0) {
+          setTimeout(() => showNewBadges(response.data.newBadges), 500);
+        }
       }
     } catch (error) {
       console.error("Google sign-up error:", error);

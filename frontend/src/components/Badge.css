@@ -1,0 +1,714 @@
+/* ===== BADGE POPUP — Celebration Animation ===== */
+
+.badge-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(6px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: badgeOverlayIn 0.3s ease-out;
+}
+
+@keyframes badgeOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.badge-popup-overlay.closing {
+  animation: badgeOverlayOut 0.4s ease-in forwards;
+}
+
+@keyframes badgeOverlayOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.badge-popup-card {
+  background: var(--bg-primary, #fff);
+  border-radius: 20px;
+  padding: 48px 40px 36px;
+  text-align: center;
+  max-width: 380px;
+  width: 90%;
+  position: relative;
+  overflow: hidden;
+  animation: badgeCardIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+}
+
+.badge-popup-overlay.closing .badge-popup-card {
+  animation: badgeCardOut 0.35s ease-in forwards;
+}
+
+@keyframes badgeCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5) translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes badgeCardOut {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+  }
+}
+
+/* Shimmer accent line at top */
+.badge-popup-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    #ffd700,
+    #ff6b6b,
+    #4ecdc4,
+    #45b7d1,
+    #ffd700
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.badge-popup-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--text-muted, #888);
+  margin-bottom: 12px;
+}
+
+.badge-popup-icon-wrapper {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 16px;
+}
+
+.badge-popup-icon {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  animation: badgeIconPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes badgeIconPop {
+  from {
+    opacity: 0;
+    transform: scale(0) rotate(-30deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(5deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+/* Glow ring */
+.badge-popup-icon::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  opacity: 0.3;
+  animation: glowPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.15;
+  }
+}
+
+/* Particle burst */
+.badge-popup-particles {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  z-index: 1;
+}
+
+.badge-popup-particle {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  animation: particleBurst 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation-delay: 0.4s;
+  opacity: 0;
+}
+
+@keyframes particleBurst {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: var(--particle-end) scale(0);
+  }
+}
+
+.badge-popup-particle:nth-child(1) {
+  --particle-end: translate(-40px, -50px);
+  background: #ffd700;
+}
+.badge-popup-particle:nth-child(2) {
+  --particle-end: translate(45px, -35px);
+  background: #ff6b6b;
+  animation-delay: 0.45s;
+}
+.badge-popup-particle:nth-child(3) {
+  --particle-end: translate(-50px, 20px);
+  background: #4ecdc4;
+  animation-delay: 0.5s;
+}
+.badge-popup-particle:nth-child(4) {
+  --particle-end: translate(40px, 40px);
+  background: #45b7d1;
+  animation-delay: 0.42s;
+}
+.badge-popup-particle:nth-child(5) {
+  --particle-end: translate(0, -55px);
+  background: #ff9800;
+  animation-delay: 0.48s;
+}
+.badge-popup-particle:nth-child(6) {
+  --particle-end: translate(-30px, -40px);
+  background: #e91e63;
+  animation-delay: 0.55s;
+}
+.badge-popup-particle:nth-child(7) {
+  --particle-end: translate(35px, -45px);
+  background: #9c27b0;
+  animation-delay: 0.38s;
+}
+.badge-popup-particle:nth-child(8) {
+  --particle-end: translate(-45px, 35px);
+  background: #4caf50;
+  animation-delay: 0.52s;
+}
+
+.badge-popup-name {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-primary, #222);
+  animation: fadeSlideUp 0.5s ease-out 0.5s both;
+}
+
+.badge-popup-description {
+  font-size: 0.9rem;
+  color: var(--text-muted, #888);
+  line-height: 1.5;
+  margin-bottom: 6px;
+  animation: fadeSlideUp 0.5s ease-out 0.6s both;
+}
+
+.badge-popup-rarity {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+  animation: fadeSlideUp 0.5s ease-out 0.7s both;
+}
+
+.badge-rarity-common {
+  background: #e8f5e9;
+  color: #388e3c;
+}
+.badge-rarity-uncommon {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+.badge-rarity-rare {
+  background: #f3e5f5;
+  color: #7b1fa2;
+}
+.badge-rarity-epic {
+  background: #fff3e0;
+  color: #ef6c00;
+}
+.badge-rarity-legendary {
+  background: linear-gradient(135deg, #fff8e1, #ffe0b2);
+  color: #e65100;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.badge-popup-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  animation: fadeSlideUp 0.5s ease-out 0.8s both;
+}
+
+.badge-popup-btn {
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+}
+
+.badge-popup-btn-primary {
+  background: var(--color-accent, #6c63ff);
+  color: #fff;
+}
+
+.badge-popup-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(108, 99, 255, 0.35);
+}
+
+.badge-popup-btn-secondary {
+  background: var(--bg-tertiary, #f0f0f0);
+  color: var(--text-primary, #333);
+}
+
+.badge-popup-btn-secondary:hover {
+  background: var(--border-color, #ddd);
+}
+
+/* Counter for multiple badges */
+.badge-popup-counter {
+  font-size: 0.75rem;
+  color: var(--text-muted, #888);
+  margin-bottom: 20px;
+  animation: fadeSlideUp 0.5s ease-out 0.75s both;
+}
+
+/* ===== BADGE DISPLAY — Profile Grid ===== */
+
+.badges-section {
+  padding: 24px;
+  height: fit-content;
+}
+
+.badges-section h3 {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.1rem;
+  font-weight: 400;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 12px;
+}
+
+.badge-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 12px 6px;
+  border-radius: 12px;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+  cursor: default;
+  position: relative;
+}
+
+.badge-item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.badge-item-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  margin-bottom: 6px;
+  position: relative;
+}
+
+/* Rarity glow for badge items */
+.badge-item-legendary .badge-item-icon {
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+}
+
+.badge-item-epic .badge-item-icon {
+  box-shadow: 0 0 10px rgba(255, 152, 0, 0.3);
+}
+
+.badge-item-rare .badge-item-icon {
+  box-shadow: 0 0 8px rgba(156, 39, 176, 0.3);
+}
+
+.badge-item-name {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-primary, #333);
+  line-height: 1.2;
+}
+
+.badge-item-date {
+  font-size: 0.58rem;
+  color: var(--text-muted, #999);
+  margin-top: 2px;
+}
+
+/* Tooltip */
+.badge-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) scale(0.95);
+  background: var(--bg-primary, #fff);
+  border: 1px solid var(--border-color, #e0e0e0);
+  border-radius: 10px;
+  padding: 12px 14px;
+  min-width: 180px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.2s ease;
+  z-index: 100;
+}
+
+.badge-item:hover .badge-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  pointer-events: auto;
+}
+
+.badge-tooltip-name {
+  font-weight: 700;
+  font-size: 0.8rem;
+  margin-bottom: 4px;
+  color: var(--text-primary, #333);
+}
+
+.badge-tooltip-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted, #888);
+  line-height: 1.4;
+  margin-bottom: 6px;
+}
+
+.badge-tooltip-rarity {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 2px 8px;
+  border-radius: 10px;
+  display: inline-block;
+}
+
+/* Empty state */
+.badges-empty {
+  font-size: 0.85rem;
+  color: var(--text-muted, #888);
+  text-align: center;
+  padding: 16px 0;
+}
+
+.badges-empty-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+  opacity: 0.5;
+}
+
+/* Locked badge appearance */
+.badge-item-locked {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.badge-item-locked:hover {
+  opacity: 0.6;
+  filter: grayscale(0.5);
+}
+
+/* Badge appear animation on profile */
+.badge-item {
+  animation: badgeAppear 0.4s ease-out both;
+}
+
+.badge-item:nth-child(1) {
+  animation-delay: 0.05s;
+}
+.badge-item:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.badge-item:nth-child(3) {
+  animation-delay: 0.15s;
+}
+.badge-item:nth-child(4) {
+  animation-delay: 0.2s;
+}
+.badge-item:nth-child(5) {
+  animation-delay: 0.25s;
+}
+.badge-item:nth-child(6) {
+  animation-delay: 0.3s;
+}
+.badge-item:nth-child(7) {
+  animation-delay: 0.35s;
+}
+.badge-item:nth-child(8) {
+  animation-delay: 0.4s;
+}
+
+@keyframes badgeAppear {
+  from {
+    opacity: 0;
+    transform: scale(0.7) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .badge-popup-card {
+    padding: 36px 28px 28px;
+    max-width: 340px;
+  }
+
+  .badge-popup-icon {
+    width: 80px;
+    height: 80px;
+    font-size: 38px;
+  }
+
+  .badge-popup-name {
+    font-size: 1.3rem;
+  }
+
+  .badges-grid {
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 8px;
+  }
+
+  .badge-item-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+
+  .badge-item-name {
+    font-size: 0.62rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .badge-popup-card {
+    padding: 28px 20px 24px;
+  }
+
+  .badge-popup-icon {
+    width: 70px;
+    height: 70px;
+    font-size: 32px;
+  }
+}
+
+/* ===========================
+   Dark Theme Overrides
+   =========================== */
+
+[data-theme="dark"] .badge-popup-card {
+  background: var(--bg-secondary);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme="dark"] .badge-popup-label {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .badge-popup-name {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .badge-popup-description {
+  color: var(--text-secondary);
+}
+
+[data-theme="dark"] .badge-popup-counter {
+  color: var(--text-muted);
+}
+
+/* Rarity tags — dark backgrounds */
+[data-theme="dark"] .badge-rarity-common {
+  background: rgba(76, 175, 80, 0.15);
+  color: #66bb6a;
+}
+
+[data-theme="dark"] .badge-rarity-uncommon {
+  background: rgba(33, 150, 243, 0.15);
+  color: #64b5f6;
+}
+
+[data-theme="dark"] .badge-rarity-rare {
+  background: rgba(156, 39, 176, 0.15);
+  color: #ce93d8;
+}
+
+[data-theme="dark"] .badge-rarity-epic {
+  background: rgba(255, 152, 0, 0.15);
+  color: #ffb74d;
+}
+
+[data-theme="dark"] .badge-rarity-legendary {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 215, 0, 0.15),
+    rgba(255, 183, 77, 0.2)
+  );
+  color: #ffd54f;
+}
+
+/* Buttons */
+[data-theme="dark"] .badge-popup-btn-primary {
+  background: var(--color-accent);
+  color: var(--color-dark);
+}
+
+[data-theme="dark"] .badge-popup-btn-primary:hover {
+  box-shadow: 0 4px 16px rgba(212, 184, 90, 0.35);
+}
+
+[data-theme="dark"] .badge-popup-btn-secondary {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .badge-popup-btn-secondary:hover {
+  background: var(--bg-hover);
+}
+
+/* Badge display section */
+[data-theme="dark"] .badges-section {
+  background: var(--bg-secondary);
+}
+
+[data-theme="dark"] .badges-section h3 {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .badge-item:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .badge-item-name {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .badge-item-date {
+  color: var(--text-muted);
+}
+
+/* Tooltip dark */
+[data-theme="dark"] .badge-tooltip {
+  background: var(--bg-tertiary);
+  border-color: var(--border-color);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+[data-theme="dark"] .badge-tooltip-name {
+  color: var(--text-primary);
+}
+
+[data-theme="dark"] .badge-tooltip-desc {
+  color: var(--text-secondary);
+}
+
+/* Empty state */
+[data-theme="dark"] .badges-empty {
+  color: var(--text-muted);
+}
+
+/* Rarity glow — slightly brighter in dark mode */
+[data-theme="dark"] .badge-item-legendary .badge-item-icon {
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.5);
+}
+
+[data-theme="dark"] .badge-item-epic .badge-item-icon {
+  box-shadow: 0 0 14px rgba(255, 152, 0, 0.4);
+}
+
+[data-theme="dark"] .badge-item-rare .badge-item-icon {
+  box-shadow: 0 0 12px rgba(206, 147, 216, 0.4);
+}

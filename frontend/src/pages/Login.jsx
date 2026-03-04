@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useBadges } from "../context/BadgeContext";
 import { toast } from "react-toastify";
 import { FaEnvelope, FaLock, FaGoogle, FaUser } from "react-icons/fa";
 import { signInWithPopup } from "firebase/auth";
@@ -16,6 +17,7 @@ const Login = () => {
   const [newUsername, setNewUsername] = useState("");
   const [pendingGoogleData, setPendingGoogleData] = useState(null);
   const { login, updateUser } = useAuth();
+  const { showNewBadges } = useBadges();
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -27,9 +29,13 @@ const Login = () => {
     setLoading(true);
 
     try {
-      await login(formData.email, formData.password);
+      const data = await login(formData.email, formData.password);
       toast.success("Login successful!");
       navigate("/dashboard");
+      // Show badge popup after navigation if new badges were awarded
+      if (data.newBadges && data.newBadges.length > 0) {
+        setTimeout(() => showNewBadges(data.newBadges), 500);
+      }
     } catch (error) {
       toast.error(error.response?.data?.message || "Login failed");
     } finally {
@@ -61,6 +67,10 @@ const Login = () => {
       } else {
         toast.success("Google login successful!");
         navigate("/dashboard");
+        // Show badge popup if new badges
+        if (response.data.newBadges && response.data.newBadges.length > 0) {
+          setTimeout(() => showNewBadges(response.data.newBadges), 500);
+        }
       }
     } catch (error) {
       console.error("Google login error:", error);

@@ -4,6 +4,7 @@ const { body, validationResult } = require("express-validator");
 const sanitizeHtml = require("sanitize-html");
 const Story = require("../models/Story");
 const User = require("../models/User");
+const Badge = require("../models/Badge");
 const authMiddleware = require("../middleware/auth");
 
 // Allowed HTML tags for TipTap editor content
@@ -195,9 +196,18 @@ router.post(
 
       const populatedStory = await Story.findById(story.id);
 
+      // Check and award badges after story creation
+      let newBadges = [];
+      try {
+        newBadges = await Badge.checkAndAward(req.user.id);
+      } catch (badgeErr) {
+        console.error("Badge check error on story create:", badgeErr);
+      }
+
       res.status(201).json({
         message: "Story created successfully",
         story: populatedStory,
+        newBadges,
       });
     } catch (error) {
       console.error("Create story error:", error);

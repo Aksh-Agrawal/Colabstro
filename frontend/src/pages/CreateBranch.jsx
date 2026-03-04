@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { useBadges } from "../context/BadgeContext";
 import api from "../utils/api";
 import { toast } from "react-toastify";
 import { FaCodeBranch, FaArrowLeft } from "react-icons/fa";
@@ -9,6 +10,7 @@ import "./CreateStory.css";
 const CreateBranch = () => {
   const { parentId } = useParams();
   const navigate = useNavigate();
+  const { showNewBadges } = useBadges();
   const [parentStory, setParentStory] = useState(null);
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
@@ -70,6 +72,12 @@ const CreateBranch = () => {
 
       const response = await api.post(`/branches/${parentId}`, dataToSend);
       toast.success("Branch created successfully!");
+
+      // Show badge popup if new badges were awarded
+      if (response.data.newBadges && response.data.newBadges.length > 0) {
+        setTimeout(() => showNewBadges(response.data.newBadges), 500);
+      }
+
       navigate(`/story/${response.data.story.id}`);
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to create branch");

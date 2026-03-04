@@ -3,6 +3,7 @@ const router = express.Router();
 const jwt = require("jsonwebtoken");
 const { body, validationResult } = require("express-validator");
 const User = require("../models/User");
+const Badge = require("../models/Badge");
 const authMiddleware = require("../middleware/auth");
 const { getAuth } = require("../config/firebase");
 
@@ -45,6 +46,14 @@ router.post(
         // Generate token
         const token = generateToken(user.id);
 
+        // Check and award badges for new user
+        let newBadges = [];
+        try {
+          newBadges = await Badge.checkAndAward(user.id);
+        } catch (badgeErr) {
+          console.error("Badge check error on register:", badgeErr);
+        }
+
         res.status(201).json({
           message: "User registered successfully",
           token,
@@ -58,6 +67,7 @@ router.post(
             followers: user.followers || [],
             following: user.following || [],
           },
+          newBadges,
         });
       } catch (createError) {
         if (createError.message.includes("already exists")) {
@@ -108,6 +118,14 @@ router.post(
       // Generate token
       const token = generateToken(user.id);
 
+      // Check and award any new badges on login
+      let newBadges = [];
+      try {
+        newBadges = await Badge.checkAndAward(user.id);
+      } catch (badgeErr) {
+        console.error("Badge check error on login:", badgeErr);
+      }
+
       res.json({
         message: "Login successful",
         token,
@@ -121,6 +139,7 @@ router.post(
           followers: user.followers || [],
           following: user.following || [],
         },
+        newBadges,
       });
     } catch (error) {
       console.error("Login error:", error);
@@ -180,6 +199,14 @@ router.post("/google-login", async (req, res) => {
     // Generate our app's JWT token
     const token = generateToken(user.id);
 
+    // Check and award badges
+    let newBadges = [];
+    try {
+      newBadges = await Badge.checkAndAward(user.id);
+    } catch (badgeErr) {
+      console.error("Badge check error on Google login:", badgeErr);
+    }
+
     res.json({
       message: "Google login successful",
       token,
@@ -194,6 +221,7 @@ router.post("/google-login", async (req, res) => {
         followers: user.followers || [],
         following: user.following || [],
       },
+      newBadges,
     });
   } catch (error) {
     console.error("Google login error:", error);
@@ -274,7 +302,20 @@ router.post("/follow/:id", authMiddleware, async (req, res) => {
       await User.updateById(currentUserId, {
         following: [...currentFollowing, targetUserId],
       });
-      res.json({ message: "Followed successfully", following: true });
+
+      // Check badges for the user being followed (they may earn social badges)
+      let targetNewBadges = [];
+      try {
+        targetNewBadges = await Badge.checkAndAward(targetUserId);
+      } catch (badgeErr) {
+        console.error("Badge check error on follow:", badgeErr);
+      }
+
+      res.json({
+        message: "Followed successfully",
+        following: true,
+        targetNewBadges,
+      });
     }
   } catch (error) {
     console.error("Follow/unfollow error:", error);
@@ -312,12 +353,9 @@ router.put("/update-profile", authMiddleware, async (req, res) => {
       // Check if username is already taken by another user
       const existingUser = await User.findByUsername(trimmed);
       if (existingUser && existingUser.id !== req.user.id) {
-        return res
-          .status(400)
-          .json({
-            message:
-              "Username is already taken. Please choose a different one.",
-          });
+        return res.status(400).json({
+          message: "Username is already taken. Please choose a different one.",
+        });
       }
       updateData.username = trimmed;
     }

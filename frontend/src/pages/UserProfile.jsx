@@ -12,6 +12,7 @@ import {
   FaUserMinus,
 } from "react-icons/fa";
 import { toast } from "react-toastify";
+import BadgeDisplay from "../components/BadgeDisplay";
 import "./Profile.css";
 import "./UserProfile.css";
 
@@ -24,10 +25,12 @@ const UserProfile = () => {
   const [error, setError] = useState(null);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
+  const [userBadges, setUserBadges] = useState([]);
 
   useEffect(() => {
     fetchUserProfile();
     fetchUserStories();
+    fetchUserBadges();
   }, [id, currentUser]);
 
   const fetchUserProfile = async () => {
@@ -78,6 +81,15 @@ const UserProfile = () => {
       setStories(response.data.stories || []);
     } catch (err) {
       console.error("Error fetching user stories:", err);
+    }
+  };
+
+  const fetchUserBadges = async () => {
+    try {
+      const response = await api.get(`/badges/user/${id}`);
+      setUserBadges(response.data.badges || []);
+    } catch (err) {
+      console.error("Error fetching user badges:", err);
     }
   };
 
@@ -199,6 +211,8 @@ const UserProfile = () => {
             </span>
           </div>
         </div>
+
+        <BadgeDisplay badges={userBadges} />
       </div>
 
       {/* User's Stories */}

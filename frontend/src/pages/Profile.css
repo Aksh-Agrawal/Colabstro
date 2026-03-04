@@ -29,6 +29,11 @@
   margin: 0 auto;
 }
 
+/* Allow badges section to span full width below the sidebar column */
+.profile-content > .badges-section {
+  grid-column: 1 / -1;
+}
+
 .profile-card {
   padding: 48px 36px;
   text-align: center;

@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const { body, validationResult } = require("express-validator");
 const Story = require("../models/Story");
+const Badge = require("../models/Badge");
 const authMiddleware = require("../middleware/auth");
 
 // @route   POST /api/branches/:storyId
@@ -29,11 +30,9 @@ router.post(
 
       // Check if parent story allows branching (must be public)
       if (parentStory.mode !== "public") {
-        return res
-          .status(403)
-          .json({
-            message: "Cannot branch from private or friends-only stories",
-          });
+        return res.status(403).json({
+          message: "Cannot branch from private or friends-only stories",
+        });
       }
 
       const { title, content, mode, tags, coverImage } = req.body;
@@ -57,9 +56,18 @@ router.post(
 
       const populatedBranch = await Story.findById(branchStory.id);
 
+      // Check and award badges after branch creation
+      let newBadges = [];
+      try {
+        newBadges = await Badge.checkAndAward(req.user.id);
+      } catch (badgeErr) {
+        console.error("Badge check error on branch create:", badgeErr);
+      }
+
       res.status(201).json({
         message: "Branch created successfully",
         story: populatedBranch,
+        newBadges,
       });
     } catch (error) {
       console.error("Create branch error:", error);
