@@ -601,6 +601,23 @@
     font-size: 3.4rem;
   }
 
+  .hero-ink {
+    opacity: 0.3;
+  }
+
+  .hero-ink--left {
+    width: 240px;
+    height: 240px;
+    top: -40px;
+    left: -80px;
+  }
+
+  .hero-ink--right {
+    width: 200px;
+    height: 200px;
+    right: -60px;
+  }
+
   .section-title {
     font-size: 2.1rem;
   }
@@ -623,6 +640,10 @@
 @media (max-width: 640px) {
   .lp-hero {
     padding: 90px 0 70px;
+  }
+
+  .hero-ink {
+    display: none;
   }
 
   .hero-headline {
