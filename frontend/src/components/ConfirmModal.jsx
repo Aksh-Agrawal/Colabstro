@@ -40,11 +40,13 @@ const ConfirmModal = ({
   return (
     <div className="confirm-overlay" onClick={onCancel}>
       <div className="confirm-modal" onClick={(e) => e.stopPropagation()}>
-        <div className={`confirm-modal-icon ${variant}`}>
-          {icon || <FaExclamationTriangle />}
+        <div className="confirm-modal-body">
+          <div className={`confirm-modal-icon ${variant}`}>
+            {icon || <FaExclamationTriangle />}
+          </div>
+          <h3>{title}</h3>
+          <p>{message}</p>
         </div>
-        <h3>{title}</h3>
-        <p>{message}</p>
         <div className="confirm-modal-actions">
           <button className="btn-confirm-cancel" onClick={onCancel}>
             {cancelText}
