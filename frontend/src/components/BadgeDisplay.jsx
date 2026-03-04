@@ -114,10 +114,7 @@ const BadgeGuideModal = ({ show, onClose }) => {
 
   return (
     <div className="badge-guide-overlay" onClick={onClose}>
-      <div
-        className="badge-guide-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="badge-guide-modal" onClick={(e) => e.stopPropagation()}>
         <div className="badge-guide-header">
           <h3>How to Earn Badges</h3>
           <button className="badge-guide-close" onClick={onClose}>
@@ -157,23 +154,23 @@ const BadgeDisplay = ({ badges = [], showAll = false }) => {
   if (!badges || badges.length === 0) {
     return (
       <>
-      <div className="badges-section card">
-        <div className="badges-section-header">
-          <h3>🏅 Badges</h3>
-          <button
-            className="badge-help-btn"
-            onClick={() => setShowGuide(true)}
-            title="How to earn badges"
-          >
-            <FaQuestionCircle />
-          </button>
+        <div className="badges-section card">
+          <div className="badges-section-header">
+            <h3>🏅 Badges</h3>
+            <button
+              className="badge-help-btn"
+              onClick={() => setShowGuide(true)}
+              title="How to earn badges"
+            >
+              <FaQuestionCircle />
+            </button>
+          </div>
+          <div className="badges-empty">
+            <div className="badges-empty-icon">🏅</div>
+            <p>No badges earned yet. Keep writing!</p>
+          </div>
         </div>
-        <div className="badges-empty">
-          <div className="badges-empty-icon">🏅</div>
-          <p>No badges earned yet. Keep writing!</p>
-        </div>
-      </div>
-      <BadgeGuideModal show={showGuide} onClose={() => setShowGuide(false)} />
+        <BadgeGuideModal show={showGuide} onClose={() => setShowGuide(false)} />
       </>
     );
   }
@@ -198,53 +195,53 @@ const BadgeDisplay = ({ badges = [], showAll = false }) => {
 
   return (
     <>
-    <div className="badges-section card">
-      <div className="badges-section-header">
-        <h3>🏅 Badges ({badges.length})</h3>
-        <button
-          className="badge-help-btn"
-          onClick={() => setShowGuide(true)}
-          title="How to earn badges"
-        >
-          <FaQuestionCircle />
-        </button>
-      </div>
-      <div className="badges-grid">
-        {badges.map((badge) => (
-          <div
-            key={badge.badgeId || badge.id}
-            className={`badge-item badge-item-${badge.rarity}`}
+      <div className="badges-section card">
+        <div className="badges-section-header">
+          <h3>🏅 Badges ({badges.length})</h3>
+          <button
+            className="badge-help-btn"
+            onClick={() => setShowGuide(true)}
+            title="How to earn badges"
           >
-            <div className="badge-tooltip">
-              <div className="badge-tooltip-name">{badge.name}</div>
-              <div className="badge-tooltip-desc">{badge.description}</div>
-              <span
-                className={`badge-tooltip-rarity badge-rarity-${badge.rarity}`}
-              >
-                {badge.rarity}
-              </span>
-            </div>
-
+            <FaQuestionCircle />
+          </button>
+        </div>
+        <div className="badges-grid">
+          {badges.map((badge) => (
             <div
-              className="badge-item-icon"
-              style={{
-                background: `${badge.color}20`,
-                color: badge.color,
-              }}
+              key={badge.badgeId || badge.id}
+              className={`badge-item badge-item-${badge.rarity}`}
             >
-              {badge.icon}
+              <div className="badge-tooltip">
+                <div className="badge-tooltip-name">{badge.name}</div>
+                <div className="badge-tooltip-desc">{badge.description}</div>
+                <span
+                  className={`badge-tooltip-rarity badge-rarity-${badge.rarity}`}
+                >
+                  {badge.rarity}
+                </span>
+              </div>
+
+              <div
+                className="badge-item-icon"
+                style={{
+                  background: `${badge.color}20`,
+                  color: badge.color,
+                }}
+              >
+                {badge.icon}
+              </div>
+              <span className="badge-item-name">{badge.name}</span>
+              {badge.awardedAt && (
+                <span className="badge-item-date">
+                  {formatDate(badge.awardedAt)}
+                </span>
+              )}
             </div>
-            <span className="badge-item-name">{badge.name}</span>
-            {badge.awardedAt && (
-              <span className="badge-item-date">
-                {formatDate(badge.awardedAt)}
-              </span>
-            )}
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
-    </div>
-    <BadgeGuideModal show={showGuide} onClose={() => setShowGuide(false)} />
+      <BadgeGuideModal show={showGuide} onClose={() => setShowGuide(false)} />
     </>
   );
 };
