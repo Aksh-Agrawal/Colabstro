@@ -109,6 +109,26 @@ const StoryDetail = () => {
     });
   };
 
+  const formatDateTime = (date) => {
+    const d = new Date(date);
+    return d.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    }) + " at " + d.toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    });
+  };
+
+  const wasUpdated = (story) => {
+    if (!story.updatedAt || !story.createdAt) return false;
+    const created = new Date(story.createdAt).getTime();
+    const updated = new Date(story.updatedAt).getTime();
+    return Math.abs(updated - created) > 60000; // more than 1 min apart
+  };
+
   const stripHtml = (html) => {
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
@@ -165,7 +185,12 @@ const StoryDetail = () => {
                   {story.author.username}
                 </Link>
               </div>
-              <span className="story-date">{formatDate(story.createdAt)}</span>
+              <div className="story-dates">
+                <span className="story-date">Published {formatDateTime(story.createdAt)}</span>
+                {wasUpdated(story) && (
+                  <span className="story-date story-updated">Updated {formatDateTime(story.updatedAt)}</span>
+                )}
+              </div>
               <span className="badge">{story.genre}</span>
               {isNonStory && (
                 <span className="badge badge-primary">{typeLabel}</span>
