@@ -147,7 +147,6 @@ const Navbar = () => {
                       </span>
                     )}
                   </div>
-                  <span className="profile-name">{user?.username}</span>
                   <FaChevronDown
                     className={`chevron ${profileOpen ? "open" : ""}`}
                   />

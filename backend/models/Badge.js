@@ -128,35 +128,6 @@ const BADGE_DEFINITIONS = {
     category: "engagement",
     rarity: "rare",
   },
-  viral: {
-    id: "viral",
-    name: "Viral",
-    description: "A story reached 100 views",
-    icon: "🚀",
-    color: "#00BCD4",
-    category: "engagement",
-    rarity: "rare",
-  },
-
-  // ── Branching Badges ──
-  brancher: {
-    id: "brancher",
-    name: "Brancher",
-    description: "Created your first story branch",
-    icon: "🌿",
-    color: "#66BB6A",
-    category: "branching",
-    rarity: "common",
-  },
-  tree_grower: {
-    id: "tree_grower",
-    name: "Tree Grower",
-    description: "Created 5 story branches",
-    icon: "🌳",
-    color: "#388E3C",
-    category: "branching",
-    rarity: "uncommon",
-  },
 };
 
 class Badge {
@@ -344,10 +315,8 @@ class Badge {
 
     // ── Check Engagement Badges ──
     let totalLikes = 0;
-    let maxViews = 0;
     publishedStories.forEach((s) => {
       totalLikes += (s.likes || []).length;
-      if ((s.views || 0) > maxViews) maxViews = s.views || 0;
     });
 
     if (totalLikes >= 10) {
@@ -358,28 +327,6 @@ class Badge {
       const badge = await Badge.award(userId, "beloved");
       if (badge) newBadges.push(badge);
     }
-    if (maxViews >= 100) {
-      const badge = await Badge.award(userId, "viral");
-      if (badge) newBadges.push(badge);
-    }
-
-    // ── Check Branching Badges ──
-    const branchSnapshot = await db
-      .collection("stories")
-      .where("author", "==", userId)
-      .where("isOriginal", "==", false)
-      .get();
-    const branchCount = branchSnapshot.size;
-
-    if (branchCount >= 1) {
-      const badge = await Badge.award(userId, "brancher");
-      if (badge) newBadges.push(badge);
-    }
-    if (branchCount >= 5) {
-      const badge = await Badge.award(userId, "tree_grower");
-      if (badge) newBadges.push(badge);
-    }
-
     return newBadges;
   }
 }

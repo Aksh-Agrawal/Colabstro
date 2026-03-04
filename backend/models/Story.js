@@ -1,4 +1,5 @@
 const { getFirestore } = require("../config/firebase");
+const { encrypt, decrypt, isEncrypted } = require("../utils/encryption");
 
 class Story {
   constructor(data) {
@@ -26,10 +27,23 @@ class Story {
     const db = getFirestore();
     const story = new Story(storyData);
 
+    // Encrypt content and description if private
+    let contentToStore = story.content;
+    let descriptionToStore = story.description;
+    let isContentEncrypted = false;
+
+    if (story.mode === "private") {
+      contentToStore = encrypt(story.content);
+      if (story.description) {
+        descriptionToStore = encrypt(story.description);
+      }
+      isContentEncrypted = true;
+    }
+
     const storyRef = await db.collection("stories").add({
       title: story.title,
-      content: story.content,
-      description: story.description,
+      content: contentToStore,
+      description: descriptionToStore,
       author: story.author,
       genre: story.genre,
       mode: story.mode,
@@ -44,6 +58,7 @@ class Story {
       coverImage: story.coverImage,
       createdAt: story.createdAt,
       updatedAt: story.updatedAt,
+      isEncrypted: isContentEncrypted,
     });
 
     return { id: storyRef.id, ...story };
@@ -61,6 +76,18 @@ class Story {
       }
 
       const story = { id: doc.id, ...doc.data() };
+
+      // Decrypt content if encrypted
+      if (story.isEncrypted) {
+        try {
+          story.content = decrypt(story.content);
+          if (story.description) {
+            story.description = decrypt(story.description);
+          }
+        } catch (err) {
+          console.error(`Decryption error for story ${id}:`, err.message);
+        }
+      }
 
       // Populate author
       if (story.author && typeof story.author === "string") {
@@ -101,6 +128,21 @@ class Story {
       }
 
       const story = { id: doc.id, ...doc.data() };
+
+      // Decrypt content if encrypted
+      if (story.isEncrypted) {
+        try {
+          story.content = decrypt(story.content);
+          if (story.description) {
+            story.description = decrypt(story.description);
+          }
+        } catch (err) {
+          console.error(
+            `Decryption error for story simple ${id}:`,
+            err.message,
+          );
+        }
+      }
 
       // Populate author only
       if (story.author && typeof story.author === "string") {
@@ -149,6 +191,18 @@ class Story {
 
     for (const doc of snapshot.docs) {
       const story = { id: doc.id, ...doc.data() };
+
+      // Decrypt content if encrypted
+      if (story.isEncrypted) {
+        try {
+          story.content = decrypt(story.content);
+          if (story.description) {
+            story.description = decrypt(story.description);
+          }
+        } catch (err) {
+          console.error(`Decryption error for story ${story.id}:`, err.message);
+        }
+      }
 
       // Populate author
       if (story.author && typeof story.author === "string") {
@@ -217,6 +271,67 @@ class Story {
   static async updateById(id, updateData) {
     const db = getFirestore();
     updateData.updatedAt = new Date().toISOString();
+
+    // Handle encryption when mode changes
+    if (updateData.mode) {
+      const doc = await db.collection("stories").doc(id).get();
+      if (doc.exists) {
+        const currentData = doc.data();
+
+        // Changing TO private → encrypt content
+        if (updateData.mode === "private" && currentData.mode !== "private") {
+          const contentToEncrypt = updateData.content || currentData.content;
+          const descToEncrypt =
+            updateData.description !== undefined
+              ? updateData.description
+              : currentData.description;
+
+          // Only encrypt if not already encrypted
+          if (!currentData.isEncrypted) {
+            updateData.content = encrypt(contentToEncrypt);
+            if (descToEncrypt) {
+              updateData.description = encrypt(descToEncrypt);
+            }
+            updateData.isEncrypted = true;
+          }
+        }
+
+        // Changing FROM private → decrypt and store plain
+        if (
+          updateData.mode !== "private" &&
+          currentData.mode === "private" &&
+          currentData.isEncrypted
+        ) {
+          const contentToDecrypt = currentData.content;
+          const descToDecrypt = currentData.description;
+
+          // Decrypt existing content if not being replaced
+          if (!updateData.content) {
+            updateData.content = decrypt(contentToDecrypt);
+          }
+          if (updateData.description === undefined && descToDecrypt) {
+            updateData.description = decrypt(descToDecrypt);
+          }
+          updateData.isEncrypted = false;
+        }
+      }
+    }
+
+    // If updating content while in private mode, encrypt the new content
+    if (updateData.content && !updateData.mode) {
+      const doc = await db.collection("stories").doc(id).get();
+      if (doc.exists && doc.data().mode === "private") {
+        updateData.content = encrypt(updateData.content);
+        updateData.isEncrypted = true;
+      }
+    }
+    if (updateData.description !== undefined && !updateData.mode) {
+      const doc = await db.collection("stories").doc(id).get();
+      if (doc.exists && doc.data().mode === "private") {
+        updateData.description = encrypt(updateData.description);
+      }
+    }
+
     await db.collection("stories").doc(id).update(updateData);
     return await Story.findById(id);
   }
