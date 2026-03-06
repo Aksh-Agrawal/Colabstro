@@ -1,0 +1,809 @@
+/* ===== Interactive Reader — Immersive Reading Mode ===== */
+
+/* ── Overlay ───────────────────────────────────── */
+.ir-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  animation: irFadeIn 0.25s ease;
+}
+
+@keyframes irFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ── Theme: Dark (default) ─────────────────────── */
+.ir-theme-dark {
+  --ir-bg: #0f172a;
+  --ir-bg-secondary: #1e293b;
+  --ir-bg-card: #1a2332;
+  --ir-bg-card-hover: #243044;
+  --ir-text: #e2e8f0;
+  --ir-text-secondary: #94a3b8;
+  --ir-text-muted: #64748b;
+  --ir-border: #334155;
+  --ir-accent: #c9a84c;
+  --ir-accent-dim: rgba(201, 168, 76, 0.15);
+  --ir-progress: #c9a84c;
+  --ir-shadow: rgba(0, 0, 0, 0.4);
+}
+
+/* ── Theme: Light ──────────────────────────────── */
+.ir-theme-light {
+  --ir-bg: #fefcf5;
+  --ir-bg-secondary: #f5efe0;
+  --ir-bg-card: #fffdf7;
+  --ir-bg-card-hover: #f0ead6;
+  --ir-text: #1a1a2e;
+  --ir-text-secondary: #3a3530;
+  --ir-text-muted: #7a7060;
+  --ir-border: #d4cbb3;
+  --ir-accent: #c9a84c;
+  --ir-accent-dim: rgba(201, 168, 76, 0.12);
+  --ir-progress: #c9a84c;
+  --ir-shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* ── Container ─────────────────────────────────── */
+.ir-container {
+  width: 100%;
+  height: 100vh;
+  background: var(--ir-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Top bar ───────────────────────────────────── */
+.ir-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: var(--ir-bg-secondary);
+  border-bottom: 1px solid var(--ir-border);
+  flex-shrink: 0;
+  gap: 12px;
+  min-height: 48px;
+}
+
+.ir-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ir-book-icon {
+  color: var(--ir-accent);
+  font-size: 0.95rem;
+}
+
+.ir-title-text {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 0.9rem;
+  color: var(--ir-text);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.ir-topbar-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.ir-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* ── Breadcrumb ────────────────────────────────── */
+.ir-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  max-width: 100%;
+}
+
+.ir-breadcrumb::-webkit-scrollbar {
+  display: none;
+}
+
+.ir-crumb {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.ir-crumb-sep {
+  color: var(--ir-text-muted);
+  font-size: 0.85rem;
+  margin: 0 2px;
+}
+
+.ir-crumb-btn {
+  background: none;
+  border: none;
+  color: var(--ir-text-muted);
+  font-size: 0.75rem;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 4px;
+  transition: all 0.15s ease;
+  font-family: inherit;
+}
+
+.ir-crumb-btn:hover:not(:disabled) {
+  background: var(--ir-accent-dim);
+  color: var(--ir-accent);
+}
+
+.ir-crumb-btn.active {
+  color: var(--ir-text);
+  font-weight: 600;
+  cursor: default;
+}
+
+/* ── Depth badge ───────────────────────────────── */
+.ir-depth-badge {
+  font-size: 0.68rem;
+  color: var(--ir-accent);
+  background: var(--ir-accent-dim);
+  padding: 2px 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* ── Icon buttons ──────────────────────────────── */
+.ir-icon-btn {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ir-text-muted);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  font-size: 0.85rem;
+  position: relative;
+}
+
+.ir-icon-btn:hover {
+  background: var(--ir-accent-dim);
+  color: var(--ir-accent);
+  border-color: var(--ir-border);
+}
+
+.ir-font-label {
+  font-size: 0.55rem;
+  position: absolute;
+  bottom: 1px;
+  right: 2px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.ir-share-btn.copied {
+  color: var(--ir-accent) !important;
+  background: var(--ir-accent-dim) !important;
+}
+
+.ir-close-btn {
+  background: none;
+  border: 1px solid var(--ir-border);
+  color: var(--ir-text-muted);
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.15s ease;
+}
+
+.ir-close-btn:hover {
+  color: #e05060;
+  border-color: #e05060;
+  background: rgba(224, 80, 96, 0.1);
+}
+
+/* ── Progress bar ──────────────────────────────── */
+.ir-progress-track {
+  height: 3px;
+  background: var(--ir-border);
+  flex-shrink: 0;
+}
+
+.ir-progress-fill {
+  height: 100%;
+  background: var(--ir-progress);
+  transition: width 0.5s ease;
+  border-radius: 0 2px 2px 0;
+}
+
+/* ── Resume banner ─────────────────────────────── */
+.ir-resume-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 20px;
+  background: var(--ir-accent-dim);
+  border-bottom: 1px solid var(--ir-border);
+  color: var(--ir-accent);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.ir-resume-btn {
+  background: var(--ir-accent);
+  color: #fff;
+  border: none;
+  padding: 5px 14px;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-weight: 600;
+  transition: opacity 0.15s;
+}
+
+.ir-resume-btn:hover {
+  opacity: 0.85;
+}
+
+.ir-resume-dismiss {
+  background: transparent;
+  color: var(--ir-text-muted);
+  border: 1px solid var(--ir-border);
+}
+
+.ir-resume-dismiss:hover {
+  color: var(--ir-text);
+}
+
+/* ── Reading area ──────────────────────────────── */
+.ir-reading-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 40px 20px 80px;
+  scroll-behavior: smooth;
+}
+
+/* Scrollbar styling */
+.ir-reading-area::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ir-reading-area::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.ir-reading-area::-webkit-scrollbar-thumb {
+  background: var(--ir-border);
+  border-radius: 3px;
+}
+
+/* ── Loading state ─────────────────────────────── */
+.ir-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  color: var(--ir-text-muted);
+  gap: 16px;
+  font-size: 0.9rem;
+}
+
+.ir-loading-pulse {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ir-accent-dim);
+  animation: irPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes irPulse {
+  0%,
+  100% {
+    transform: scale(0.9);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 1;
+  }
+}
+
+/* ── Chapter ───────────────────────────────────── */
+.ir-chapter {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+/* Enter animation */
+.ir-chapter.ir-enter {
+  animation: irChapterEnter 0.4s ease forwards;
+}
+
+@keyframes irChapterEnter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Exit animation */
+.ir-chapter.ir-exit {
+  animation: irChapterExit 0.3s ease forwards;
+}
+
+@keyframes irChapterExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+}
+
+/* ── Chapter header ────────────────────────────── */
+.ir-chapter-header {
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.ir-chapter-title {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 2.2rem;
+  font-weight: 400;
+  color: var(--ir-text);
+  margin-bottom: 12px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.ir-chapter-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 0.8rem;
+  color: var(--ir-text-muted);
+  flex-wrap: wrap;
+}
+
+.ir-chapter-author {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ir-chapter-genre {
+  background: var(--ir-accent-dim);
+  color: var(--ir-accent);
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ir-chapter-stats {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── Chapter content ───────────────────────────── */
+.ir-chapter-content {
+  color: var(--ir-text);
+  font-family: var(--font-body, Georgia, serif);
+}
+
+.ir-chapter-content p {
+  margin-bottom: 1.2em;
+}
+
+.ir-chapter-content h1,
+.ir-chapter-content h2,
+.ir-chapter-content h3 {
+  font-family: var(--font-display, Georgia, serif);
+  color: var(--ir-text);
+  margin: 1.5em 0 0.5em;
+  font-weight: 400;
+}
+
+.ir-chapter-content h1 {
+  font-size: 1.8em;
+}
+.ir-chapter-content h2 {
+  font-size: 1.4em;
+}
+.ir-chapter-content h3 {
+  font-size: 1.15em;
+}
+
+.ir-chapter-content blockquote {
+  border-left: 3px solid var(--ir-accent);
+  padding: 12px 20px;
+  margin: 1em 0;
+  font-style: italic;
+  color: var(--ir-text-secondary);
+  background: transparent;
+}
+
+.ir-chapter-content strong {
+  color: var(--ir-text);
+  font-weight: 700;
+}
+
+.ir-chapter-content a {
+  color: var(--ir-accent);
+  text-decoration: underline;
+}
+
+.ir-chapter-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 1em 0;
+}
+
+.ir-chapter-content code {
+  background: var(--ir-bg-secondary);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: "Fira Code", monospace;
+  font-size: 0.9em;
+}
+
+.ir-chapter-content pre {
+  background: var(--ir-bg-secondary);
+  border: 1px solid var(--ir-border);
+  padding: 16px;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+
+.ir-chapter-content pre code {
+  background: none;
+  padding: 0;
+}
+
+.ir-chapter-content ul,
+.ir-chapter-content ol {
+  padding-left: 24px;
+  margin: 0.8em 0;
+}
+
+.ir-chapter-content hr {
+  border: none;
+  border-top: 1px solid var(--ir-border);
+  margin: 2em 0;
+}
+
+/* ── Divider ───────────────────────────────────── */
+.ir-choices-section {
+  margin-top: 48px;
+}
+
+.ir-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.ir-divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--ir-border);
+}
+
+.ir-divider-text {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.1rem;
+  color: var(--ir-text-secondary);
+  white-space: nowrap;
+  font-weight: 400;
+}
+
+/* ── Loading choices skeleton ──────────────────── */
+.ir-loading-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ir-choice-skeleton {
+  height: 90px;
+  border-radius: 10px;
+  background: var(--ir-bg-secondary);
+  border: 1px solid var(--ir-border);
+}
+
+.ir-pulse {
+  animation: irPulse2 1.4s ease-in-out infinite;
+}
+
+@keyframes irPulse2 {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+/* ── Choice cards ──────────────────────────────── */
+.ir-choices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ir-choice-card {
+  display: block;
+  width: 100%;
+  background: var(--ir-bg-card);
+  border: 1px solid var(--ir-border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  animation: irChoiceIn 0.4s ease both;
+  font-family: inherit;
+}
+
+@keyframes irChoiceIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ir-choice-card:hover {
+  background: var(--ir-bg-card-hover);
+  border-color: var(--ir-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px var(--ir-shadow);
+}
+
+.ir-choice-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ir-choice-icon {
+  color: var(--ir-accent);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.ir-choice-title {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ir-text);
+  flex: 1;
+  min-width: 0;
+}
+
+.ir-choice-likes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--ir-text-muted);
+  flex-shrink: 0;
+}
+
+.ir-choice-likes svg {
+  font-size: 0.65rem;
+}
+
+.ir-choice-teaser {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ir-text-secondary);
+  margin-bottom: 10px;
+}
+
+.ir-choice-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ir-choice-author {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--ir-text-muted);
+}
+
+.ir-choice-author svg {
+  font-size: 0.65rem;
+}
+
+.ir-choice-cta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--ir-accent);
+  font-weight: 600;
+  transition: gap 0.2s ease;
+}
+
+.ir-choice-card:hover .ir-choice-cta {
+  gap: 8px;
+}
+
+/* ── The End state ─────────────────────────────── */
+.ir-the-end {
+  text-align: center;
+  padding: 20px 0 40px;
+}
+
+.ir-end-text {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 1.1rem;
+  color: var(--ir-text-secondary);
+  margin-bottom: 24px;
+  font-style: italic;
+}
+
+.ir-end-branch-btn,
+.ir-end-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin: 4px 6px;
+  font-family: inherit;
+}
+
+.ir-end-branch-btn {
+  background: var(--ir-accent);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+}
+
+.ir-end-branch-btn:hover {
+  opacity: 0.85;
+  transform: translateY(-1px);
+}
+
+.ir-end-back-btn {
+  background: transparent;
+  color: var(--ir-text-muted);
+  border: 1px solid var(--ir-border);
+}
+
+.ir-end-back-btn:hover {
+  color: var(--ir-text);
+  border-color: var(--ir-text-muted);
+}
+
+/* ── Responsive ────────────────────────────────── */
+@media (max-width: 768px) {
+  .ir-topbar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .ir-title-text {
+    display: none;
+  }
+
+  .ir-topbar-center {
+    display: none;
+  }
+
+  .ir-depth-badge {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+  }
+
+  .ir-reading-area {
+    padding: 24px 16px 60px;
+  }
+
+  .ir-chapter-title {
+    font-size: 1.6rem;
+  }
+
+  .ir-chapter-meta {
+    gap: 8px;
+    font-size: 0.75rem;
+  }
+
+  .ir-choice-card {
+    padding: 14px 16px;
+  }
+
+  .ir-resume-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .ir-icon-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+  }
+
+  .ir-close-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 0.8rem;
+  }
+
+  .ir-chapter-title {
+    font-size: 1.35rem;
+  }
+
+  .ir-divider-text {
+    font-size: 0.95rem;
+  }
+
+  .ir-choice-title {
+    font-size: 0.9rem;
+  }
+
+  .ir-choice-teaser {
+    font-size: 0.8rem;
+  }
+}

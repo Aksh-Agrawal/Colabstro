@@ -17,6 +17,7 @@ import {
 } from "react-icons/fa";
 import ConfirmModal from "../components/ConfirmModal";
 import StoryBranchTree from "../components/StoryBranchTree";
+import InteractiveReader from "../components/InteractiveReader";
 import "./StoryDetail.css";
 
 const StoryDetail = () => {
@@ -34,6 +35,7 @@ const StoryDetail = () => {
   const [showSuggestionForm, setShowSuggestionForm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showBranchTree, setShowBranchTree] = useState(false);
+  const [showReader, setShowReader] = useState(false);
 
   useEffect(() => {
     fetchStoryData();
@@ -235,6 +237,13 @@ const StoryDetail = () => {
               >
                 <FaCodeBranch /> Story Map
               </button>
+              <button
+                onClick={() => setShowReader(true)}
+                className="btn btn-secondary"
+                title="Read as choose-your-own-adventure"
+              >
+                📖 Read Interactively
+              </button>
               {isAuthor && (
                 <>
                   <Link to={`/story/${id}/edit`} className="btn btn-secondary">
@@ -435,6 +444,14 @@ const StoryDetail = () => {
           storyId={id}
           storyTitle={story?.title || "Story"}
           onClose={() => setShowBranchTree(false)}
+        />
+      )}
+
+      {showReader && (
+        <InteractiveReader
+          storyId={id}
+          storyTitle={story?.title || "Story"}
+          onClose={() => setShowReader(false)}
         />
       )}
     </>
