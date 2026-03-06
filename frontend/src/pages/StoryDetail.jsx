@@ -16,6 +16,7 @@ import {
   FaRegHeart,
 } from "react-icons/fa";
 import ConfirmModal from "../components/ConfirmModal";
+import StoryBranchTree from "../components/StoryBranchTree";
 import "./StoryDetail.css";
 
 const StoryDetail = () => {
@@ -32,6 +33,7 @@ const StoryDetail = () => {
   });
   const [showSuggestionForm, setShowSuggestionForm] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showBranchTree, setShowBranchTree] = useState(false);
 
   useEffect(() => {
     fetchStoryData();
@@ -226,6 +228,13 @@ const StoryDetail = () => {
               <Link to={`/branch/${id}`} className="btn btn-primary">
                 <FaCodeBranch /> Create Branch
               </Link>
+              <button
+                onClick={() => setShowBranchTree(true)}
+                className="btn btn-secondary"
+                title="View interactive story branch tree"
+              >
+                <FaCodeBranch /> Story Map
+              </button>
               {isAuthor && (
                 <>
                   <Link to={`/story/${id}/edit`} className="btn btn-secondary">
@@ -420,6 +429,14 @@ const StoryDetail = () => {
         onConfirm={confirmDelete}
         onCancel={() => setShowDeleteConfirm(false)}
       />
+
+      {showBranchTree && (
+        <StoryBranchTree
+          storyId={id}
+          storyTitle={story?.title || "Story"}
+          onClose={() => setShowBranchTree(false)}
+        />
+      )}
     </>
   );
 };

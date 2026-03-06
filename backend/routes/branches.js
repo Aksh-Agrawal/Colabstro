@@ -110,24 +110,70 @@ router.get("/:storyId", async (req, res) => {
 });
 
 // @route   GET /api/branches/:storyId/tree
-// @desc    Get story tree (parent and all branches)
+// @desc    Get full story tree (all descendants as flat array)
 // @access  Public
 router.get("/:storyId/tree", async (req, res) => {
   try {
-    const story = await Story.findById(req.params.storyId);
-
-    if (!story) {
-      return res.status(404).json({ message: "Story not found" });
+    // Walk up to find the root story
+    let rootId = req.params.storyId;
+    const visited = new Set();
+    while (true) {
+      if (visited.has(rootId)) break;
+      visited.add(rootId);
+      const s = await Story.findByIdSimple(rootId);
+      if (!s || !s.parentStory) break;
+      rootId =
+        typeof s.parentStory === "object" ? s.parentStory.id : s.parentStory;
     }
 
-    // Build the tree structure
-    const tree = {
-      current: story,
-      parent: story.parentStory,
-      branches: story.branches,
-    };
+    // BFS from root to collect all nodes
+    const nodes = [];
+    const queue = [rootId];
+    const seen = new Set();
 
-    res.json(tree);
+    while (queue.length > 0) {
+      const id = queue.shift();
+      if (seen.has(id)) continue;
+      seen.add(id);
+
+      const story = await Story.findByIdSimple(id);
+      if (!story || story.status !== "published") continue;
+
+      // Strip HTML for preview
+      const stripHtml = (html) => {
+        if (!html) return "";
+        return html.replace(/<[^>]*>/g, "");
+      };
+
+      nodes.push({
+        id: story.id,
+        title: story.title,
+        authorId: story.author?.id || story.author,
+        authorName: story.author?.username || "Unknown",
+        authorAvatar: story.author?.avatar || null,
+        likes: story.likes?.length || 0,
+        views: story.views || 0,
+        parentId: story.parentStory
+          ? typeof story.parentStory === "object"
+            ? story.parentStory.id
+            : story.parentStory
+          : null,
+        contentPreview: stripHtml(story.content).substring(0, 200),
+        createdAt: story.createdAt,
+        isOriginal: story.isOriginal !== false,
+        genre: story.genre,
+      });
+
+      // Enqueue child branches
+      if (story.branches && story.branches.length > 0) {
+        for (const branchId of story.branches) {
+          const bid = typeof branchId === "object" ? branchId.id : branchId;
+          if (!seen.has(bid)) queue.push(bid);
+        }
+      }
+    }
+
+    res.json(nodes);
   } catch (error) {
     console.error("Get story tree error:", error);
     res.status(500).json({ message: "Server error" });

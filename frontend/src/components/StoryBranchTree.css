@@ -1,0 +1,530 @@
+/* ===== Story Branch Tree — Full-screen Modal ===== */
+
+/* Overlay */
+.branch-tree-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Modal container */
+.branch-tree-modal {
+  position: relative;
+  width: 96vw;
+  height: 92vh;
+  background: var(--bg-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+}
+
+/* Header bar */
+.branch-tree-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.branch-tree-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--text-primary);
+}
+
+.branch-tree-title svg {
+  color: var(--color-accent);
+  font-size: 1.1rem;
+}
+
+.branch-tree-close {
+  background: none;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.branch-tree-close:hover {
+  background: var(--bg-hover);
+  color: var(--error);
+  border-color: var(--error);
+}
+
+/* Body — holds React Flow */
+.branch-tree-body {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Loading / Empty / Error states ─────────────── */
+.branch-tree-loading,
+.branch-tree-empty,
+.branch-tree-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--text-muted);
+  gap: 16px;
+  font-size: 0.95rem;
+}
+
+.branch-tree-empty .empty-icon {
+  font-size: 3rem;
+  opacity: 0.3;
+}
+
+.branch-tree-error {
+  color: var(--error);
+}
+
+/* Skeleton loading animation */
+.tree-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.skeleton-node {
+  width: 160px;
+  height: 60px;
+  border-radius: 12px;
+  background: var(--bg-tertiary);
+}
+
+.skeleton-edge {
+  width: 2px;
+  height: 28px;
+  background: var(--border-color);
+}
+
+.skeleton-row {
+  display: flex;
+  gap: 32px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pulse {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+/* ── React Flow nodes ───────────────────────────── */
+.branch-tree-node {
+  width: 210px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border-color);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  font-family: var(--font-body);
+}
+
+.branch-tree-node:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+  border-color: var(--color-accent);
+}
+
+.branch-tree-node.own-node {
+  border-color: #6366f1;
+  border-width: 2px;
+}
+
+.branch-tree-node.root-node {
+  border-color: var(--color-accent);
+  border-width: 2px;
+}
+
+.node-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.node-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.6rem;
+}
+
+.node-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.node-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+.node-stats {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.node-stat {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.node-stat svg {
+  font-size: 0.6rem;
+}
+
+.node-badge-root {
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+  background: rgba(201, 168, 76, 0.12);
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-left: auto;
+}
+
+/* Handles (connection points) */
+.tree-handle {
+  width: 6px !important;
+  height: 6px !important;
+  border: none !important;
+  background: var(--border-color) !important;
+}
+
+/* ── React Flow controls override ───────────────── */
+.tree-controls {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.tree-controls button {
+  background: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-color) !important;
+  width: 28px !important;
+  height: 28px !important;
+}
+
+.tree-controls button:hover {
+  background: var(--bg-hover) !important;
+}
+
+.tree-controls button svg {
+  fill: var(--text-primary) !important;
+}
+
+/* Minimap */
+.tree-minimap {
+  background: var(--bg-secondary) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+}
+
+/* ── Legend bar ──────────────────────────────────── */
+.branch-tree-legend {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  padding: 6px 18px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+/* ── Side panel ─────────────────────────────────── */
+.branch-tree-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 380px;
+  height: 100%;
+  background: var(--bg-secondary);
+  border-left: 1px solid var(--border-color);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  animation: slideIn 0.25s ease;
+  overflow-y: auto;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px;
+  border-bottom: 1px solid var(--border-color);
+  gap: 12px;
+}
+
+.panel-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.panel-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: color var(--transition-fast);
+}
+
+.panel-close:hover {
+  color: var(--error);
+}
+
+.panel-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.panel-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.panel-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.panel-author strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.panel-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: block;
+  margin-top: 2px;
+}
+
+.panel-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.panel-stats span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.panel-stats svg {
+  color: var(--text-muted);
+}
+
+.panel-preview {
+  flex: 1;
+  padding: 20px;
+}
+
+.panel-preview p {
+  font-size: 0.88rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.panel-actions {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.panel-actions .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all var(--transition-fast);
+}
+
+.panel-actions .btn-primary {
+  background: var(--primary-color);
+  color: #fff;
+}
+
+.panel-actions .btn-primary:hover {
+  background: var(--primary-dark);
+}
+
+.panel-actions .btn-secondary {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+
+.panel-actions .btn-secondary:hover {
+  background: var(--bg-hover);
+}
+
+/* ── Responsive ─────────────────────────────────── */
+@media (max-width: 768px) {
+  .branch-tree-modal {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+  }
+
+  .branch-tree-panel {
+    width: 100%;
+  }
+
+  .branch-tree-legend {
+    gap: 8px;
+    padding: 5px 12px;
+    font-size: 0.65rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    bottom: 8px;
+  }
+
+  .branch-tree-header {
+    padding: 10px 14px;
+  }
+
+  .branch-tree-title {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .branch-tree-legend {
+    display: none;
+  }
+}
