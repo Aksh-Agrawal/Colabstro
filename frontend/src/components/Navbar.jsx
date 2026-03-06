@@ -15,8 +15,10 @@ import {
   FaComments,
   FaMoon,
   FaSun,
+  FaSearch,
 } from "react-icons/fa";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
+import api from "../utils/api";
 import "./Navbar.css";
 
 const Navbar = () => {
@@ -27,7 +29,59 @@ const Navbar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
   const profileRef = useRef(null);
+  const searchRef = useRef(null);
+  const searchInputRef = useRef(null);
+  const searchTimerRef = useRef(null);
+
+  // Search logic
+  const searchUsers = useCallback(async (query) => {
+    if (!query || query.trim().length < 2) {
+      setSearchResults([]);
+      setSearchLoading(false);
+      return;
+    }
+    setSearchLoading(true);
+    try {
+      const res = await api.get(
+        `/auth/search-users?q=${encodeURIComponent(query.trim())}`,
+      );
+      setSearchResults(res.data.users || []);
+    } catch {
+      setSearchResults([]);
+    } finally {
+      setSearchLoading(false);
+    }
+  }, []);
+
+  const handleSearchChange = (e) => {
+    const val = e.target.value;
+    setSearchQuery(val);
+    clearTimeout(searchTimerRef.current);
+    searchTimerRef.current = setTimeout(() => searchUsers(val), 300);
+  };
+
+  const toggleSearch = () => {
+    setSearchOpen((prev) => {
+      if (!prev) {
+        setTimeout(() => searchInputRef.current?.focus(), 100);
+      } else {
+        setSearchQuery("");
+        setSearchResults([]);
+      }
+      return !prev;
+    });
+  };
+
+  const closeSearch = () => {
+    setSearchOpen(false);
+    setSearchQuery("");
+    setSearchResults([]);
+  };
 
   const handleLogoutClick = () => {
     setProfileOpen(false);
@@ -55,6 +109,9 @@ const Navbar = () => {
       if (profileRef.current && !profileRef.current.contains(e.target)) {
         setProfileOpen(false);
       }
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        closeSearch();
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
@@ -64,6 +121,7 @@ const Navbar = () => {
   useEffect(() => {
     setMobileMenuOpen(false);
     setProfileOpen(false);
+    closeSearch();
   }, [location.pathname]);
 
   const isActive = (path) => location.pathname === path;
@@ -113,6 +171,76 @@ const Navbar = () => {
 
         {/* Right Actions */}
         <div className="navbar-right">
+          {/* User Search */}
+          <div className="nav-search" ref={searchRef}>
+            <button
+              className={`nav-search-toggle ${searchOpen ? "active" : ""}`}
+              onClick={toggleSearch}
+              aria-label="Search users"
+              title="Search users"
+            >
+              {searchOpen ? <FaTimes /> : <FaSearch />}
+            </button>
+
+            {searchOpen && (
+              <div className="nav-search-dropdown">
+                <div className="nav-search-input-wrap">
+                  <FaSearch className="nav-search-icon" />
+                  <input
+                    ref={searchInputRef}
+                    type="text"
+                    placeholder="Search by username…"
+                    value={searchQuery}
+                    onChange={handleSearchChange}
+                    className="nav-search-input"
+                    autoComplete="off"
+                  />
+                </div>
+
+                {searchQuery.trim().length >= 2 && (
+                  <div className="nav-search-results">
+                    {searchLoading ? (
+                      <div className="nav-search-status">Searching…</div>
+                    ) : searchResults.length === 0 ? (
+                      <div className="nav-search-status">No users found</div>
+                    ) : (
+                      searchResults.map((u) => (
+                        <Link
+                          key={u.id}
+                          to={`/profile/${u.id}`}
+                          className="nav-search-result"
+                          onClick={closeSearch}
+                        >
+                          <div className="nav-search-avatar">
+                            {u.avatar ? (
+                              <img src={u.avatar} alt={u.username} />
+                            ) : (
+                              <span className="avatar-letter">
+                                {u.username?.charAt(0)?.toUpperCase() || "U"}
+                              </span>
+                            )}
+                          </div>
+                          <div className="nav-search-info">
+                            <span className="nav-search-name">
+                              {u.username}
+                            </span>
+                            {u.bio && (
+                              <span className="nav-search-bio">
+                                {u.bio.length > 50
+                                  ? u.bio.slice(0, 50) + "…"
+                                  : u.bio}
+                              </span>
+                            )}
+                          </div>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Theme Toggle */}
           <button
             className="theme-toggle"

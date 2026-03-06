@@ -10,6 +10,8 @@ class User {
     this.avatar = data.avatar || "";
     this.followers = data.followers || [];
     this.following = data.following || [];
+    this.emailVerified =
+      data.emailVerified !== undefined ? data.emailVerified : true;
     this.createdAt = data.createdAt || new Date().toISOString();
   }
 
@@ -42,7 +44,15 @@ class User {
       .get();
 
     if (!emailQuery.empty) {
-      throw new Error("User already exists with this email");
+      const existingDoc = emailQuery.docs[0];
+      const existingData = existingDoc.data();
+
+      // If the existing account was never verified, delete it and allow re-registration
+      if (existingData.emailVerified === false) {
+        await db.collection("users").doc(existingDoc.id).delete();
+      } else {
+        throw new Error("User already exists with this email");
+      }
     }
 
     const usernameQuery = await db
@@ -52,7 +62,15 @@ class User {
       .get();
 
     if (!usernameQuery.empty) {
-      throw new Error("User already exists with this username");
+      const existingDoc = usernameQuery.docs[0];
+      const existingData = existingDoc.data();
+
+      // If the existing account was never verified, delete it and allow re-registration
+      if (existingData.emailVerified === false) {
+        await db.collection("users").doc(existingDoc.id).delete();
+      } else {
+        throw new Error("User already exists with this username");
+      }
     }
 
     // Create user document
@@ -64,6 +82,7 @@ class User {
       avatar: user.avatar,
       followers: user.followers,
       following: user.following,
+      emailVerified: user.emailVerified,
       createdAt: user.createdAt,
     });
 
@@ -124,6 +143,17 @@ class User {
     const db = getFirestore();
     await db.collection("users").doc(id).update(updateData);
     return await User.findById(id);
+  }
+
+  // Delete user by ID
+  static async deleteById(id) {
+    const db = getFirestore();
+    const doc = await db.collection("users").doc(id).get();
+    if (!doc.exists) {
+      return false;
+    }
+    await db.collection("users").doc(id).delete();
+    return true;
   }
 
   // Validation

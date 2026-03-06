@@ -6,6 +6,10 @@ const User = require("../models/User");
 const Badge = require("../models/Badge");
 const authMiddleware = require("../middleware/auth");
 const { getAuth } = require("../config/firebase");
+const {
+  sendVerificationOTP,
+  verifyOTP,
+} = require("../utils/emailVerification");
 
 // Generate JWT token
 const generateToken = (userId) => {
@@ -41,10 +45,20 @@ router.post(
 
       // Create new user (includes existence check)
       try {
-        const user = await User.create({ username, email, password });
+        const user = await User.create({
+          username,
+          email,
+          password,
+          emailVerified: false,
+        });
 
-        // Generate token
-        const token = generateToken(user.id);
+        // Send verification OTP
+        try {
+          await sendVerificationOTP(email);
+        } catch (emailErr) {
+          console.error("Failed to send verification email:", emailErr);
+          // Don't block registration — user can resend later
+        }
 
         // Check and award badges for new user
         let newBadges = [];
@@ -55,8 +69,8 @@ router.post(
         }
 
         res.status(201).json({
-          message: "User registered successfully",
-          token,
+          message:
+            "Registration successful! Please check your email for the verification code.",
           user: {
             id: user.id,
             username: user.username,
@@ -113,6 +127,16 @@ router.post(
       const isMatch = await User.comparePassword(password, user.password);
       if (!isMatch) {
         return res.status(401).json({ message: "Invalid credentials" });
+      }
+
+      // Check email verification (skip for legacy users who don't have the field)
+      if (user.emailVerified === false) {
+        return res.status(403).json({
+          message:
+            "Please verify your email before logging in. Check your inbox for the verification code.",
+          emailNotVerified: true,
+          email: user.email,
+        });
       }
 
       // Generate token
@@ -229,6 +253,166 @@ router.post("/google-login", async (req, res) => {
       message: "Server error during Google login",
       error: error.message,
     });
+  }
+});
+
+// @route   POST /api/auth/verify-otp
+// @desc    Verify email with OTP code
+// @access  Public
+router.post(
+  "/verify-otp",
+  [
+    body("email")
+      .isEmail()
+      .normalizeEmail()
+      .withMessage("Valid email required"),
+    body("otp")
+      .trim()
+      .isLength({ min: 6, max: 6 })
+      .isNumeric()
+      .withMessage("OTP must be a 6-digit code"),
+  ],
+  async (req, res) => {
+    try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+      }
+
+      const { email, otp } = req.body;
+
+      // Verify the OTP
+      const result = await verifyOTP(email, otp);
+      if (!result.valid) {
+        return res.status(400).json({ message: result.message });
+      }
+
+      // Mark user as email-verified in Firestore
+      const user = await User.findByEmail(email);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      await User.updateById(user.id, { emailVerified: true });
+
+      // Generate token so user is logged in after verification
+      const token = generateToken(user.id);
+
+      // Check and award badges
+      let newBadges = [];
+      try {
+        newBadges = await Badge.checkAndAward(user.id);
+      } catch (badgeErr) {
+        console.error("Badge check error on verify:", badgeErr);
+      }
+
+      res.json({
+        message: "Email verified successfully!",
+        token,
+        user: {
+          id: user.id,
+          username: user.username,
+          email: user.email,
+          bio: user.bio || "",
+          avatar: user.avatar || "",
+          createdAt: user.createdAt,
+          followers: user.followers || [],
+          following: user.following || [],
+        },
+        newBadges,
+      });
+    } catch (error) {
+      console.error("OTP verification error:", error);
+      res.status(500).json({ message: "Server error during verification" });
+    }
+  },
+);
+
+// @route   POST /api/auth/resend-otp
+// @desc    Resend verification OTP
+// @access  Public
+router.post(
+  "/resend-otp",
+  [
+    body("email")
+      .isEmail()
+      .normalizeEmail()
+      .withMessage("Valid email required"),
+  ],
+  async (req, res) => {
+    try {
+      const errors = validationResult(req);
+      if (!errors.isEmpty()) {
+        return res.status(400).json({ errors: errors.array() });
+      }
+
+      const { email } = req.body;
+
+      // Check user exists and isn't already verified
+      const user = await User.findByEmail(email);
+      if (!user) {
+        return res
+          .status(404)
+          .json({ message: "No account found with this email" });
+      }
+
+      if (user.emailVerified === true) {
+        return res
+          .status(400)
+          .json({ message: "Email is already verified. You can log in." });
+      }
+
+      // Send new OTP
+      await sendVerificationOTP(email);
+
+      res.json({ message: "Verification code sent! Check your email inbox." });
+    } catch (error) {
+      console.error("Resend OTP error:", error);
+      res.status(500).json({
+        message: "Failed to send verification code. Please try again later.",
+      });
+    }
+  },
+);
+
+// @route   GET /api/auth/search-users?q=username
+// @desc    Search users by username (prefix match)
+// @access  Public
+router.get("/search-users", async (req, res) => {
+  try {
+    const query = (req.query.q || "").trim().toLowerCase();
+    if (!query || query.length < 2) {
+      return res.json({ users: [] });
+    }
+
+    const db = require("../config/firebase").getFirestore();
+    const snapshot = await db.collection("users").get();
+
+    const matched = [];
+    snapshot.forEach((doc) => {
+      const data = doc.data();
+      const uname = (data.username || "").toLowerCase();
+      if (uname.includes(query)) {
+        matched.push({
+          id: doc.id,
+          username: data.username,
+          avatar: data.avatar || "",
+          bio: data.bio || "",
+        });
+      }
+    });
+
+    // Sort: prefix matches first, then contains; limit to 10
+    matched.sort((a, b) => {
+      const aStarts = a.username.toLowerCase().startsWith(query) ? 0 : 1;
+      const bStarts = b.username.toLowerCase().startsWith(query) ? 0 : 1;
+      return aStarts - bStarts || a.username.localeCompare(b.username);
+    });
+
+    res.json({ users: matched.slice(0, 10) });
+  } catch (error) {
+    console.error("Search users error:", error);
+    res.status(500).json({ message: "Server error" });
   }
 });
 
@@ -436,11 +620,15 @@ router.delete("/delete-account", authMiddleware, async (req, res) => {
     const userId = req.user.id;
 
     // Delete user's stories first (cascade)
-    const Story = require("../models/Story");
-    const userStories = await Story.findByAuthor(userId);
+    const { getFirestore } = require("../config/firebase");
+    const db = getFirestore();
+    const storiesSnapshot = await db
+      .collection("stories")
+      .where("author", "==", userId)
+      .get();
 
-    for (const story of userStories) {
-      await Story.deleteById(story.id);
+    for (const doc of storiesSnapshot.docs) {
+      await db.collection("stories").doc(doc.id).delete();
     }
 
     // Delete user

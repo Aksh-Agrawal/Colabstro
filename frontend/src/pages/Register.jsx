@@ -38,19 +38,17 @@ const Register = () => {
     setLoading(true);
 
     try {
-      const data = await register(
-        formData.username,
-        formData.email,
-        formData.password,
+      // Register on backend (creates user + sends OTP email)
+      await register(formData.username, formData.email, formData.password);
+
+      toast.success(
+        "Registration successful! Please check your email for the verification code.",
       );
-      toast.success("Registration successful!");
-      navigate("/dashboard");
-      // Show badge popup if new badges (e.g., Early Adopter)
-      if (data.newBadges && data.newBadges.length > 0) {
-        setTimeout(() => showNewBadges(data.newBadges), 500);
-      }
+      navigate("/verify-email", { state: { email: formData.email } });
     } catch (error) {
-      toast.error(error.response?.data?.message || "Registration failed");
+      toast.error(
+        error.response?.data?.message || error.message || "Registration failed",
+      );
     } finally {
       setLoading(false);
     }

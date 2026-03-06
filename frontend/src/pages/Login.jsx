@@ -32,12 +32,18 @@ const Login = () => {
       const data = await login(formData.email, formData.password);
       toast.success("Login successful!");
       navigate("/dashboard");
-      // Show badge popup after navigation if new badges were awarded
       if (data.newBadges && data.newBadges.length > 0) {
         setTimeout(() => showNewBadges(data.newBadges), 500);
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || "Login failed");
+      if (error.response?.data?.emailNotVerified) {
+        toast.error(error.response.data.message);
+        navigate("/verify-email", {
+          state: { email: error.response.data.email || formData.email },
+        });
+      } else {
+        toast.error(error.response?.data?.message || "Login failed");
+      }
     } finally {
       setLoading(false);
     }

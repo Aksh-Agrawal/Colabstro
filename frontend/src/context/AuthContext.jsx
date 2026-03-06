@@ -42,12 +42,7 @@ export const AuthProvider = ({ children }) => {
       email,
       password,
     });
-    const { token, user, newBadges } = response.data;
-
-    localStorage.setItem("token", token);
-    localStorage.setItem("user", JSON.stringify(user));
-    setUser(user);
-
+    // Don't auto-login — email verification is required first
     return response.data;
   };
 
